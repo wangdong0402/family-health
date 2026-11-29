@@ -1,7 +1,111 @@
 {
-  "updated": "2026-11-29T05:28:01.394761+00:00",
-  "count": 62,
+  "updated": "2026-11-29T13:45:43.934022+00:00",
+  "count": 64,
   "items": [
+    {
+      "title": "A single injection could lubricate joints and fight osteoarthritis for weeks",
+      "link": "https://www.sciencedaily.com/releases/2026/11/261128010154.htm",
+      "summary": "Researchers at the University at Buffalo have developed an innovative injectable hydrogel that could transform the treatment of osteoarthritis by simultaneously lubricating damaged joints and delivering medication for weeks at a time. After a single injection, the liquid transforms into a slippery, ",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-11-29T13:26:57+00:00"
+    },
+    {
+      "title": "Memory loss may not be the first warning sign of Alzheimer’s",
+      "link": "https://www.sciencedaily.com/releases/2026/11/261127203635.htm",
+      "summary": "Alzheimer’s disease may begin undermining the brain’s ability to adapt long before it affects memory. Researchers discovered that animal models struggled with changing rules months before showing signs of memory impairment. Calming an overactive brain circuit restored cognitive flexibility and reduc",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-11-29T13:17:14+00:00"
+    },
+    {
+      "title": "上厕所为什么最好5分钟内解决？依据在哪，今天能改什么",
+      "link": "https://healviews.com/news/shang-ce-suo-wei-shen-me-zui-hao-5-fen-zhong-nei-jie-jue-yi-ju-zai-na-jin-tian-n-40641",
+      "summary": "热搜说上厕所最好5分钟内解决，这句话有依据：政府科普和临床医生给出5分钟行动线，2025年一项观察研究测到如厕用手机的人单次超5分钟的比例是不用者的五倍多，校正后用手机与痔疮风险升高46%相关。先改三件事，手机留在门外、有便意再去、无便意就起身；久蹲的害处按人群分，高危人群记住各自的就医时机。",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T09:52:32+00:00"
+    },
+    {
+      "title": "LSD and psilocybin leave surprisingly different marks on the brain",
+      "link": "https://www.sciencedaily.com/releases/2026/11/261129014716.htm",
+      "summary": "Psychedelic drugs may have far more distinct effects on the brain than scientists previously realized. Researchers from the University of Southern Denmark compared LSD, psilocybin, and 2C-B using brain scans in rats, discovering that each drug produced a unique pattern of brain activity, with differ",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-11-29T09:13:43+00:00"
+    },
+    {
+      "title": "肝内外胆管扩张，为何不能忽视",
+      "link": "https://healviews.com/news/item-40640",
+      "summary": "肝内外胆管扩张，为何不能忽视",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "桡骨骨折恢复要多久，分阶段康复别心急",
+      "link": "https://healviews.com/news/item-40639",
+      "summary": "桡骨骨折恢复要多久，分阶段康复别心急",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "超声检查要不要空腹？关键看检查部位",
+      "link": "https://healviews.com/news/item-40638",
+      "summary": "超声检查要不要空腹？关键看检查部位",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "拔牙当天为何不建议洗头，这份护理清单请收好",
+      "link": "https://healviews.com/news/item-40637",
+      "summary": "拔牙当天为何不建议洗头，这份护理清单请收好",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "厚眼皮割双眼皮后恢复更慢？这份护理指南请收好",
+      "link": "https://healviews.com/news/item-40636",
+      "summary": "厚眼皮割双眼皮后恢复更慢？这份护理指南请收好",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "宝宝肚脐鼓个包？脐疝原因与护理全解答",
+      "link": "https://healviews.com/news/item-40635",
+      "summary": "宝宝肚脐鼓个包？脐疝原因与护理全解答",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "海绵窦血栓虽凶险，科学治疗可有效控制",
+      "link": "https://healviews.com/news/item-40634",
+      "summary": "海绵窦血栓虽凶险，科学治疗可有效控制",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "超声检查覆盖哪些器官？准备与报告解读要点",
+      "link": "https://healviews.com/news/item-40633",
+      "summary": "超声检查覆盖哪些器官？准备与报告解读要点",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-11-29T08:25:05+00:00"
+    },
+    {
+      "title": "“血压升高”标准更新了 如何预防、自测记住这几点",
+      "link": "https://www.chinanews.com.cn/jk/2026/11-29/10739637.shtml",
+      "summary": "近日，国际高血压学会发布的《2026版全球高血压实践指南》引发关注热议。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-11-29T08:23:42+00:00"
+    },
     {
       "title": "警惕慢病叠加带状疱疹感染风险：“带状疱疹科普·声入万家行动”在北京启动",
       "link": "https://www.chinanews.com.cn/jk/2026/11-29/10739512.shtml",
@@ -107,14 +211,6 @@
       "published": "2026-11-28T12:40:59+00:00"
     },
     {
-      "title": "从晚期治疗新选择到术后精准决策：唐琦教授谈UTUC免疫治疗的进展与未解之题 | 2026 CCHIO",
-      "link": "https://healviews.com/news/item-40589",
-      "summary": "从晚期治疗新选择到术后精准决策：唐琦教授谈UTUC免疫治疗的进展与未解之题 | 2026 CCHIO",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-11-28T12:18:08+00:00"
-    },
-    {
       "title": "Sleeping 9 hours a night after 50 may be a surprising warning sign",
       "link": "https://www.sciencedaily.com/releases/2026/11/261127203617.htm",
       "summary": "A large Finnish study suggests that how well and how long you sleep after age 50 may influence the length of your working career. Both severely disrupted sleep and sleeping nine or more hours a night were associated with spending less time in the workforce.",
@@ -129,54 +225,6 @@
       "source": "每日科学健康医学",
       "category": "医学研究",
       "published": "2026-11-28T09:37:58+00:00"
-    },
-    {
-      "title": "包皮肿大别慌张，两大常见原因一次说清",
-      "link": "https://healviews.com/news/item-40587",
-      "summary": "包皮肿大别慌张，两大常见原因一次说清",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-11-28T08:16:33+00:00"
-    },
-    {
-      "title": "13岁孩子牙齿不齐，矫正前这些要点要知晓",
-      "link": "https://healviews.com/news/item-40586",
-      "summary": "13岁孩子牙齿不齐，矫正前这些要点要知晓",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-11-28T08:16:33+00:00"
-    },
-    {
-      "title": "补牙后牙齿不适：分清原因科学应对",
-      "link": "https://healviews.com/news/item-40585",
-      "summary": "补牙后牙齿不适：分清原因科学应对",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-11-28T08:16:33+00:00"
-    },
-    {
-      "title": "服药时多喝水，到底该不该？科学饮水要点来了",
-      "link": "https://healviews.com/news/item-40584",
-      "summary": "服药时多喝水，到底该不该？科学饮水要点来了",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-11-28T08:16:33+00:00"
-    },
-    {
-      "title": "视力下降别只怪近视，散光也是常见诱因",
-      "link": "https://healviews.com/news/item-40583",
-      "summary": "视力下降别只怪近视，散光也是常见诱因",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-11-28T08:16:33+00:00"
-    },
-    {
-      "title": "走路姿态泄露健康秘密：七种异常步态要当心",
-      "link": "https://healviews.com/news/item-40582",
-      "summary": "走路姿态泄露健康秘密：七种异常步态要当心",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-11-28T08:16:33+00:00"
     },
     {
       "title": "Two overlooked “forever chemicals” linked to up to 2.5 times the odds of liver cancer",
@@ -209,14 +257,6 @@
       "source": "每日科学健康医学",
       "category": "医学研究",
       "published": "2026-11-28T00:28:25+00:00"
-    },
-    {
-      "title": "Breathing less oxygen tripled lifespan in mice with a deadly brain disorder",
-      "link": "https://www.sciencedaily.com/releases/2026/11/261125045304.htm",
-      "summary": "Oxygen is essential for life, but too much of it can become dangerously toxic, particularly in people with certain neurological and mitochondrial disorders. Scientists at Gladstone Institutes have discovered that defective proteins can disrupt the ability of mitochondria to consume oxygen, allowing ",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-11-27T09:38:19+00:00"
     },
     {
       "title": "专家：应将公立医院公益性转化为可考核的法律义务",
@@ -273,30 +313,6 @@
       "source": "中国新闻网健康",
       "category": "国内健康新闻",
       "published": "2026-11-26T23:54:31+00:00"
-    },
-    {
-      "title": "This dietary supplement may have an unexpected benefit for the brain",
-      "link": "https://www.sciencedaily.com/releases/2026/11/261125045311.htm",
-      "summary": "A naturally derived dietary supplement called urolithin A may help the brain get more oxygen and nutrients when it needs them most. In a randomized clinical trial involving 50 middle-aged adults with obesity, researchers found that taking the supplement daily for four weeks increased blood flow to t",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-11-26T23:34:32+00:00"
-    },
-    {
-      "title": "全国流感处于中流行水平 检测阳性率上升 中疾控发布提示",
-      "link": "https://www.chinanews.com.cn/jk/2026/11-26/10738453.shtml",
-      "summary": "中国疾控中心今天(26日)发布的11月16日—11月22日全国急性呼吸道传染病哨点监测情况显示，当前，全国流感活动整体处于中流行水平，南、北方省份流感病毒检测阳性率上升。全国检出流感阳性样本中，A(H1N1)pdm09占比65.0%、A(H3N2)占比9.7%，B(Victoria)系占比25.3%。5—14岁病例组检测阳性率高于其他年龄组。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-11-26T13:50:22+00:00"
-    },
-    {
-      "title": "Common supplements rival antibiotics in treating severe gum disease",
-      "link": "https://www.sciencedaily.com/releases/2026/11/261126033031.htm",
-      "summary": "A combination of omega-3 and low-dose aspirin produced results comparable to antibiotics when used alongside standard treatment for severe gum disease, with benefits persisting long after supplementation ended. The surprising discovery could offer an alternative for some patients while reducing reli",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-11-26T11:43:30+00:00"
     },
     {
       "title": "Herbs and supplements pages added to MedlinePlus",
