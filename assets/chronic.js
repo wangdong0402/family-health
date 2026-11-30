@@ -21,6 +21,8 @@
   }
 
   var S = null;
+  var EDIT = null; // {id, kind:'bp'|'glu'} 正在修改的记录
+  var SHOWALL = false;
 
   function load() {
     try {
@@ -275,26 +277,56 @@
     var t = bpTarget(P());
     var rs = recs().filter(function (r) { return r.sbp != null && r.dbp != null; }).slice(-5).reverse();
     if (!rs.length) return '';
-    return '<div class="ch-sub">最近 5 次（数值可对照目标看）</div>'
-      + '<table class="ch-mini"><thead><tr><th>日期</th><th>血压</th><th>目标</th><th>判断</th></tr></thead><tbody>'
+    return '<div class="ch-sub">最近 5 次（可点「改」「删」）</div>'
+      + '<table class="ch-mini"><thead><tr><th>日期</th><th>血压</th><th>目标</th><th>判断</th><th class="ops">操作</th></tr></thead><tbody>'
       + rs.map(function (r) {
         var ok = r.sbp < t.sys && r.dbp < t.dia;
         return '<tr><td>' + r.date.slice(5) + '</td><td>' + r.sbp + '/' + r.dbp + '</td><td>&lt;' + t.sys + '/' + t.dia + '</td>'
-          + '<td class="' + (ok ? 'ok' : 'warn') + '">' + (ok ? '达标' : '超标') + '</td></tr>';
-      }).join('') + '</tbody></table>';
+          + '<td class="' + (ok ? 'ok' : 'warn') + '">' + (ok ? '达标' : '超标') + '</td>'
+          + '<td class="ops">' + rowOps(r.id) + '</td></tr>';
+      }).join('') + '</tbody></table>'
+      + '<div style="text-align:right"><button class="ch-tiny" data-act="allRecs">查看全部记录 / 批量管理 ›</button></div>';
   }
 
   function recentGlu() {
     var rs = recs().filter(function (r) { return r.fpg != null || r.ppg != null || r.hba1c != null; }).slice(-5).reverse();
     if (!rs.length) return '';
-    return '<div class="ch-sub">最近 5 次血糖记录</div>'
-      + '<table class="ch-mini"><thead><tr><th>日期</th><th>空腹</th><th>餐后2h</th><th>HbA1c</th></tr></thead><tbody>'
+    return '<div class="ch-sub">最近 5 次血糖记录（可点「改」「删」）</div>'
+      + '<table class="ch-mini"><thead><tr><th>日期</th><th>空腹</th><th>餐后2h</th><th>HbA1c</th><th class="ops">操作</th></tr></thead><tbody>'
       + rs.map(function (r) {
         return '<tr><td>' + r.date.slice(5) + '</td>'
           + '<td class="' + (r.fpg != null && r.fpg > 7.0 ? 'warn' : '') + '">' + (r.fpg != null ? f1(r.fpg) : '—') + '</td>'
           + '<td class="' + (r.ppg != null && r.ppg > 10.0 ? 'warn' : '') + '">' + (r.ppg != null ? f1(r.ppg) : '—') + '</td>'
-          + '<td class="' + (r.hba1c != null && r.hba1c > 7.0 ? 'warn' : '') + '">' + (r.hba1c != null ? r.hba1c.toFixed(1) : '—') + '</td></tr>';
-      }).join('') + '</tbody></table>';
+          + '<td class="' + (r.hba1c != null && r.hba1c > 7.0 ? 'warn' : '') + '">' + (r.hba1c != null ? r.hba1c.toFixed(1) : '—') + '</td>'
+          + '<td class="ops">' + rowOps(r.id) + '</td></tr>';
+      }).join('') + '</tbody></table>'
+      + '<div style="text-align:right"><button class="ch-tiny" data-act="allRecs">查看全部记录 / 批量管理 ›</button></div>';
+  }
+
+  function rowOps(id) {
+    return '<button class="ch-tiny" data-edit="' + id + '">改</button>'
+      + '<button class="ch-tiny del" data-del="' + id + '">删</button>';
+  }
+
+  function allRecords() {
+    var rs = recs().slice().reverse();
+    if (!rs.length) return '<div class="ch-empty">还没有任何记录</div>';
+    var t = bpTarget(P());
+    var rows = rs.map(function (r) {
+      var hasBP = r.sbp != null || r.dbp != null;
+      return '<tr><td>' + r.date + '</td>'
+        + '<td>' + (hasBP ? r.sbp + '/' + r.dbp : '—') + '</td>'
+        + '<td>' + (r.fpg != null ? f1(r.fpg) : '—') + '</td>'
+        + '<td>' + (r.ppg != null ? f1(r.ppg) : '—') + '</td>'
+        + '<td>' + (r.hba1c != null ? r.hba1c.toFixed(1) : '—') + '</td>'
+        + '<td>' + (r.weight != null ? f1(r.weight) : '—') + '</td>'
+        + '<td>' + (r.waist != null ? f1(r.waist) : '—') + '</td>'
+        + '<td class="ops">' + rowOps(r.id) + '</td></tr>';
+    }).join('');
+    return '<div class="ch-card" id="ch-allrecs"><h3>全部记录 <span class="ch-badge">共 ' + rs.length + ' 条</span></h3>'
+      + '<div class="ch-target">点「改」把这条载入上方表单修改，点「删」删除该条；删除后均值与达标率会立即重算。</div>'
+      + '<div class="ch-scroll"><table class="ch-mini"><thead><tr><th>日期</th><th>血压</th><th>空腹</th><th>餐后2h</th><th>HbA1c</th><th>体重</th><th>腰围</th><th class="ops">操作</th></tr></thead><tbody>'
+      + rows + '</tbody></table></div></div>';
   }
 
   /* ---------------- 随访清单 ---------------- */
@@ -397,7 +429,8 @@
       + '<div class="ch-field"><span>日期</span><input type="date" data-f="date" value="' + today() + '"></div>'
       + '<div class="ch-field"><span>收缩压</span><input type="number" data-f="sbp" placeholder="120"></div>'
       + '<div class="ch-field"><span>舒张压</span><input type="number" data-f="dbp" placeholder="80"></div>'
-      + '<button class="ch-save" data-act="saveBP">保存</button>'
+      + '<button class="ch-save" data-act="saveBP">' + (EDIT && EDIT.kind === 'bp' ? '保存修改' : '保存') + '</button>'
+      + (EDIT && EDIT.kind === 'bp' ? '<button class="ch-del" data-act="cancelEdit">取消</button>' : '')
       + '</div>'
       + '<div class="ch-stats">'
       + statBox('近 7 天均值', s7 ? Math.round(s7.sys) + '/' + Math.round(s7.dia) : '—', s7 ? s7.n + ' 次' : '暂无', s7 && (s7.sys >= t.sys || s7.dia >= t.dia) ? 'warn' : 'good')
@@ -427,7 +460,8 @@
       + '<div class="ch-field"><span>餐后2h</span><input type="number" step="0.1" data-f="ppg" placeholder="8.5"></div>'
       + '<div class="ch-field"><span>HbA1c%</span><input type="number" step="0.1" data-f="hba1c" placeholder="6.8"></div>'
       + '<div class="ch-field"><span>体重kg</span><input type="number" step="0.1" data-f="weight" placeholder="70"></div>'
-      + '<button class="ch-save" data-act="saveGlu">保存</button>'
+      + '<button class="ch-save" data-act="saveGlu">' + (EDIT && EDIT.kind === 'glu' ? '保存修改' : '保存') + '</button>'
+      + (EDIT && EDIT.kind === 'glu' ? '<button class="ch-del" data-act="cancelEdit">取消</button>' : '')
       + '</div>'
       + '<div class="ch-stats">'
       + statBox('近 30 天空腹均值', g && g.fpg != null ? f1(g.fpg) + ' mmol/L' : '—', g ? g.n + ' 次记录' : '暂无', g && g.fpg != null && g.fpg > 7.0 ? 'warn' : 'good')
@@ -521,14 +555,39 @@
       + '<button class="ch-del" data-act="exportJson">导出全部数据（JSON）</button>'
       + '<button class="ch-del" data-act="exportCsv">导出记录（CSV）</button>'
       + '<button class="ch-del" data-act="importJson">导入备份</button>'
-      + '</div></div>';
+      + '</div>'
+      + '<div class="ch-row" style="justify-content:center;gap:10px;margin-bottom:26px">'
+      + '<button class="ch-del" data-act="clearRecs">清空本成员记录</button>'
+      + '<button class="ch-del" data-act="delProfile">删除当前成员</button>'
+      + '</div>'
+      + (SHOWALL ? allRecords() : '')
+      + '</div>';
     bindCalcDefaults();
+    prefillForm();
   }
 
   function bindCalcDefaults() {
     var p = P();
     var el = app.querySelector('[data-c="bmiH"]'); if (el) el.value = p.height;
     el = app.querySelector('[data-c="bmiW"]'); if (el) el.value = p.weight;
+  }
+
+  function prefillForm() {
+    if (!EDIT) return;
+    var r = null;
+    for (var i = 0; i < S.records.length; i++) if (S.records[i].id === EDIT.id) r = S.records[i];
+    if (!r) { EDIT = null; return; }
+    var forms = app.querySelectorAll('.ch-form');
+    var f = forms[EDIT.kind === 'bp' ? 0 : 1];
+    if (!f) return;
+    function set(k, v) {
+      var e = f.querySelector('[data-f="' + k + '"]');
+      if (e && v != null) e.value = v;
+    }
+    set('date', r.date);
+    ['sbp', 'dbp', 'fpg', 'ppg', 'hba1c', 'weight', 'waist'].forEach(function (k) {
+      if (r[k] != null) set(k, r[k]);
+    });
   }
 
   /* ---------------- 事件 ---------------- */
@@ -564,6 +623,29 @@
 
   function bind() {
     app.addEventListener('click', function (e) {
+      // 行内「改 / 删」
+      var ed = e.target.closest ? e.target.closest('[data-edit]') : null;
+      if (ed) {
+        var rid = ed.getAttribute('data-edit');
+        var rr = null;
+        for (var i2 = 0; i2 < S.records.length; i2++) if (S.records[i2].id === rid) rr = S.records[i2];
+        if (!rr) return;
+        EDIT = { id: rid, kind: (rr.sbp != null || rr.dbp != null) ? 'bp' : 'glu' };
+        render();
+        var form = app.querySelectorAll('.ch-form')[EDIT.kind === 'bp' ? 0 : 1];
+        if (form) form.scrollIntoView({ block: 'center' });
+        toast('已载入上方表单，改完点「保存修改」');
+        return;
+      }
+      var dl = e.target.closest ? e.target.closest('[data-del]') : null;
+      if (dl) {
+        var did = dl.getAttribute('data-del');
+        if (!confirm('删除这条记录？（会影响均值与达标率，删除后不可撤销）')) return;
+        S.records = S.records.filter(function (r) { return r.id !== did; });
+        if (EDIT && EDIT.id === did) EDIT = null;
+        afterSave('已删除 1 条记录');
+        return;
+      }
       var b = e.target.closest ? e.target.closest('[data-act]') : null;
       if (!b) return;
       var act = b.getAttribute('data-act');
@@ -574,10 +656,27 @@
         if (o.sbp == null && o.dbp == null && o.fpg == null && o.ppg == null && o.hba1c == null && o.weight == null) {
           toast('至少填一项数值'); return;
         }
-        o.id = uid(); o.pid = p.id;
-        S.records.push(o);
-        if (o.weight != null) p.weight = o.weight;
-        afterSave('已保存（' + o.date + '）');
+        if (EDIT && EDIT.kind === (act === 'saveBP' ? 'bp' : 'glu')) {
+          for (var i = 0; i < S.records.length; i++) {
+            if (S.records[i].id === EDIT.id) {
+              var old = S.records[i];
+              S.records[i] = { id: old.id, pid: old.pid, date: o.date };
+              ['sbp', 'dbp', 'fpg', 'ppg', 'hba1c', 'weight', 'waist'].forEach(function (k) {
+                var v = o[k] != null ? o[k] : old[k];
+                if (v != null) S.records[i][k] = v;
+              });
+              break;
+            }
+          }
+          EDIT = null;
+          if (o.weight != null) p.weight = o.weight;
+          afterSave('已修改（' + o.date + '）');
+        } else {
+          o.id = uid(); o.pid = p.id;
+          S.records.push(o);
+          if (o.weight != null) p.weight = o.weight;
+          afterSave('已保存（' + o.date + '）');
+        }
       } else if (act === 'addProfile') {
         var name = prompt('成员称呼（如：爸爸、妈妈）', '家人');
         if (!name) return;
@@ -677,6 +776,23 @@
             ? '建议尽快做一次血脂、空腹血糖、尿微量白蛋白评估，并与医生讨论是否需要更严格的目标值。'
             : '保持每年一次基础体检即可，重点盯血压、血脂、血糖三项。')
           + '<br><span style="color:#98a0aa">提示：这是因素计数，不等于十年风险百分比。</span>';
+      } else if (act === 'cancelEdit') {
+        EDIT = null; render(); toast('已取消修改');
+      } else if (act === 'allRecs') {
+        SHOWALL = true; render();
+        var sec = document.getElementById('ch-allrecs');
+        if (sec) sec.scrollIntoView({ block: 'start' });
+      } else if (act === 'clearRecs') {
+        if (!confirm('清空「' + P().name + '」的全部记录？（建议先导出备份，清空不可撤销）')) return;
+        S.records = S.records.filter(function (r) { return r.pid !== P().id; });
+        EDIT = null; afterSave('已清空本成员记录');
+      } else if (act === 'delProfile') {
+        if (S.profiles.length <= 1) { toast('至少保留一个成员'); return; }
+        if (!confirm('删除成员「' + P().name + '」及其全部记录？')) return;
+        var pid = P().id;
+        S.profiles = S.profiles.filter(function (x) { return x.id !== pid; });
+        S.records = S.records.filter(function (r) { return r.pid !== pid; });
+        S.active = S.profiles[0].id; EDIT = null; afterSave('已删除成员');
       } else if (act === 'exportJson') {
         download('慢病数据备份.json', JSON.stringify(S, null, 2), 'application/json');
       } else if (act === 'exportCsv') {
