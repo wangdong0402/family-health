@@ -151,17 +151,22 @@ def build_hospitals(data):
                 # 用 data-copy 传值，避免在 onclick 里拼引号
                 btns.append('<button class="hosp-btn wx" data-copy="' + wechat + '">微信预约 · 复制名称</button>')
             if web:
-                btns.append('<a class="hosp-btn web" href="' + html.escape(web) + '" target="_blank" rel="noopener">' + web_label + '</a>')
+                btns.append('<a class="hosp-btn web" href="' + html.escape(web) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">' + web_label + '</a>')
             if phone:
                 btns.append('<a class="hosp-btn tel" href="tel:' + phone.replace(" ", "") + '">☎ ' + phone + '</a>')
             web_gh = it.get("web_gh", "")
             if web_gh:
-                btns.append('<a class="hosp-btn gh" href="' + html.escape(web_gh) + '" target="_blank" rel="noopener">12320 网页挂号</a>')
+                btns.append('<a class="hosp-btn gh" href="' + html.escape(web_gh) + '" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">12320 网页挂号</a>')
             if platform:
                 btns.append(
                     '<a class="hosp-btn pf" href="https://www.guizhou12320.org.cn/yygh/guide/reservation_guide.html" '
-                    'target="_blank" rel="noopener">12320 平台</a>'
+                    'target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer">12320 平台</a>'
                 )
+
+            qr_block = ""
+            if it.get("qr"):
+                qr_block = ('<div class="hosp-qr"><img src="' + html.escape(it["qr"]) + '" alt="扫码直达" loading="lazy">'
+                            '<span>微信扫码直达</span></div>')
 
             wx_block = ""
             if wechat:
@@ -180,8 +185,8 @@ def build_hospitals(data):
                 + '<div class="hosp-tags">' + tags + '</div>'
                 + '<div class="hosp-addr">📍 ' + addr + '</div>'
                 + '<div class="hosp-actions">' + "".join(btns) + '</div>'
-                + ('<div class="hosp-gh-hint">网页版：进站后按医院名 / 科室检索，实名注册后约 7 日内号源，凭身份证和短信到院取号</div>' if web_gh else '')
-                + wx_block + note_block
+                + ('<div class="hosp-gh-hint">网页版：进站后按医院名 / 科室检索，实名注册后约 7 日内号源，凭身份证和短信到院取号。若打开显示 403，请把 www.guizhou12320.org.cn 直接粘到浏览器地址栏打开（不经本站跳转）</div>' if web_gh else '')
+                + wx_block + qr_block + note_block
                 + '</div>'
             )
 
@@ -208,6 +213,15 @@ def main():
 
     if os.path.exists(VIDEO_FILE):
         shutil.copy(VIDEO_FILE, "dist/videos_index.json")
+
+    # 医院二维码图片：assets/qr/ 下的 png/jpg 一起放进 dist，供卡片"扫码直达"使用
+    _qr_src = os.path.join("assets", "qr")
+    if os.path.isdir(_qr_src):
+        _qr_dst = os.path.join("dist", "assets", "qr")
+        os.makedirs(_qr_dst, exist_ok=True)
+        for _f in os.listdir(_qr_src):
+            if _f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
+                shutil.copy(os.path.join(_qr_src, _f), os.path.join(_qr_dst, _f))
 
     html_doc = f'''<!doctype html>
 <html lang="zh-CN">
@@ -452,7 +466,7 @@ __HOSPITAL_CSS__
       微信小程序无法从网页直接跳转，所以「微信预约」按钮的作用是<b>复制公众号名称</b>，你去微信搜索关注后按卡片里写的路径点进去。
     </div>
     <div class="hosp-unify">
-      <div><b>统一入口</b>：南宁可用 <b>0771-12580（按 6）</b> 广西统一电话预约；贵阳、凯里可用 <a href="https://www.guizhou12320.org.cn/yygh/yyghindex.html" target="_blank" rel="noopener"><b>健康贵州 12320 网页版</b></a>（电脑/手机浏览器直接打开）或同名公众号，贵阳另有「数智贵阳」小程序医保移动支付入口（40 家医院入驻）。</div>
+      <div><b>统一入口</b>：南宁可用 <b>0771-12580（按 6）</b> 广西统一电话预约；贵阳、凯里可用 <a href="https://www.guizhou12320.org.cn/yygh/yyghindex.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><b>健康贵州 12320 网页版</b></a>（电脑/手机浏览器直接打开）或同名公众号，贵阳另有「数智贵阳」小程序医保移动支付入口（40 家医院入驻）。</div>
       <div id="hospNotice" class="hosp-notice"></div>
     </div>
     <div class="hosp-citybar">
@@ -883,8 +897,25 @@ function hospToast(msg) {{
   window.__hospToastTimer = setTimeout(function () {{ t.classList.remove('show'); }}, 2600);
 }}
 
+function openWechatIfMobile() {{
+  var ua = navigator.userAgent || '';
+  var inWx = /MicroMessenger/i.test(ua);
+  var mobile = /Android|iPhone|iPad|iPod|HarmonyOS|Mobile/i.test(ua);
+  if (inWx || !mobile) return false;
+  try {{
+    // 只唤起微信 App 首页，网页拿不到小程序/公众号的深链
+    location.href = 'weixin://';
+    return true;
+  }} catch (e) {{ return false; }}
+}}
+
 function copyHosp(text) {{
-  var done = function () {{ hospToast('已复制「' + text + '」，去微信搜索这个名字，关注后按卡片里的路径预约'); }};
+  var done = function () {{
+    var opened = openWechatIfMobile();
+    hospToast(opened
+      ? '已复制「' + text + '」，正在打开微信，在微信搜索框粘贴即可'
+      : '已复制「' + text + '」，去微信搜索这个名字，关注后按卡片里的路径预约');
+  }};
   var fallback = function () {{
     try {{
       var ta = document.createElement('textarea');

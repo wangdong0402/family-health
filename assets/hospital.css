@@ -50,3 +50,5 @@
 .hosp-btn.gh{background:#eef4ff;color:#2f56a8;border-color:#c9dbff;}
 .hosp-gh-hint{font-size:12px;color:#8a8f99;margin-top:6px;}
 .hosp-unify a{color:#1f6b45;text-decoration:underline;}
+.hosp-qr{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:#8a8f99;}
+.hosp-qr img{width:140px;height:140px;object-fit:contain;border:1px solid #e3e6ea;border-radius:8px;background:#fff;}
