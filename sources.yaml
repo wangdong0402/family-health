@@ -9,24 +9,9 @@ sources:
     url: http://www.chinanews.com.cn/rss/health.xml
     category: 国内健康新闻
 
-  # --- 慢病与日常指南 ---
-  - name: 患者信息
-    url: http://patient.info/health/rss
-    category: 慢病指南
-
-  - name: MedlinePlus 官方索引
-    url: https://medlineplus.gov/feeds/whatsnew.xml
-    category: 健康指南
-
   # --- 前沿医学研究 ---
   - name: 每日科学健康医学
     url: https://www.sciencedaily.com/rss/health_medicine.xml
     category: 医学研究
  
-video_sources:
-  - name: 央视健康之路
-    url: https://rsshub.app/cctv/healthroad
-    default_category: 代谢三高
-  - name: 健康时报科普
-    url: https://rsshub.app/jksb/health
-    default_category: 消化胃肠
+
