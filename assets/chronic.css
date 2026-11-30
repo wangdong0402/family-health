@@ -1,0 +1,74 @@
+/* 慢病管理模块样式（自包含，深色模式跟随系统） */
+#tab-chronic{padding:0;}
+.ch-wrap{max-width:820px;margin:0 auto;}
+.ch-tip{background:#fff;border:1px solid #e6e9ee;border-radius:12px;padding:12px 14px;font-size:13px;line-height:1.75;color:#555;margin:10px 0 14px;}
+.ch-tip b{color:#b45f06;}
+.ch-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:12px;padding:12px 14px;margin-bottom:12px;border:1px solid #e6e9ee;}
+.ch-head label{font-size:13px;color:#666;}
+.ch-head select,.ch-head input{border:1px solid #dfe3e8;border-radius:8px;padding:6px 8px;font-size:14px;background:#fff;color:#222;}
+.ch-head .ch-name{width:76px;}
+.ch-head .ch-num{width:56px;}
+.ch-head .ch-btn{border:none;border-radius:8px;padding:7px 12px;font-size:13px;cursor:pointer;background:#2f7d55;color:#fff;}
+.ch-head .ch-btn.ghost{background:#f1f4f8;color:#40506b;}
+
+.ch-card{background:#fff;border:1px solid #e6e9ee;border-radius:14px;padding:14px 16px;margin-bottom:14px;}
+.ch-card h3{margin:0 0 4px;font-size:17px;color:#1d2b23;display:flex;align-items:center;gap:8px;}
+.ch-badge{font-size:11px;font-weight:400;background:#eef6f1;color:#2f7d55;border-radius:6px;padding:2px 6px;}
+.ch-target{font-size:13px;color:#666;margin:4px 0 12px;line-height:1.7;}
+.ch-target b{color:#b45f06;}
+.ch-sub{font-size:12px;color:#8a8f99;margin:10px 0 6px;letter-spacing:.3px;}
+
+.ch-row{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;}
+.ch-field{display:flex;flex-direction:column;gap:4px;}
+.ch-field span{font-size:11px;color:#8a8f99;}
+.ch-field input{width:74px;border:1px solid #dfe3e8;border-radius:8px;padding:7px 8px;font-size:14px;}
+.ch-form .ch-save{border:none;border-radius:8px;padding:9px 16px;background:#2f7d55;color:#fff;font-size:14px;cursor:pointer;height:36px;}
+.ch-form .ch-del{border:1px solid #e2e6ea;border-radius:8px;padding:9px 12px;background:#fff;color:#8a6d3b;font-size:13px;cursor:pointer;height:36px;}
+
+.ch-stats{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0 4px;}
+.ch-stat{flex:1 1 120px;background:#f7f9fb;border-radius:10px;padding:10px 12px;}
+.ch-stat .k{font-size:11px;color:#8a8f99;}
+.ch-stat .v{font-size:19px;font-weight:600;color:#1d2b23;margin-top:2px;}
+.ch-stat .v small{font-size:11px;font-weight:400;color:#8a8f99;}
+.ch-stat.good .v{color:#2f7d55;}
+.ch-stat.warn .v{color:#c9761b;}
+
+.ch-chart{margin:8px 0 4px;background:#fbfcfd;border-radius:10px;padding:6px;}
+.ch-list{margin:6px 0 0;padding:0;list-style:none;}
+.ch-list li{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;padding:7px 0;border-bottom:1px dashed #eceff3;color:#40506b;}
+.ch-list li:last-child{border-bottom:none;}
+.ch-list .due{font-size:12px;color:#8a8f99;}
+.ch-list .due.warn{color:#c9761b;font-weight:600;}
+.ch-list .due.bad{color:#c0392b;font-weight:600;}
+.ch-list input[type=date]{border:1px solid #dfe3e8;border-radius:6px;padding:4px 6px;font-size:12px;color:#555;}
+
+.ch-calc-grid{display:grid;grid-template-columns:1fr;gap:12px;}
+.ch-calc{border:1px solid #e6e9ee;border-radius:12px;padding:12px 14px;background:#fff;}
+.ch-calc h4{margin:0 0 8px;font-size:15px;color:#1d2b23;display:flex;gap:6px;align-items:center;}
+.ch-calc .ch-note{font-size:11px;color:#98a0aa;margin-top:8px;line-height:1.6;}
+.ch-out{margin-top:10px;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.75;background:#f7f9fb;color:#2b3a33;}
+.ch-out .big{font-size:22px;font-weight:700;display:block;margin-bottom:2px;}
+.ch-out.hi{background:#fdf1e7;}
+.ch-out.hi .big{color:#c9761b;}
+.ch-out.bad{background:#fbeaea;}
+.ch-out.bad .big{color:#c0392b;}
+.ch-out.ok{background:#eef6f1;}
+.ch-out.ok .big{color:#2f7d55;}
+
+.ch-foot{font-size:11px;color:#98a0aa;text-align:center;padding:6px 0 20px;line-height:1.7;}
+
+@media (max-width:600px){
+  .ch-wrap{padding:0 2px;}
+  .ch-card{padding:12px;}
+}
+@media (prefers-color-scheme: dark){
+  .ch-tip,.ch-head,.ch-card,.ch-calc{background:#1b1f24;border-color:#2b3138;color:#c9d1d9;}
+  .ch-card h3,.ch-calc h4{color:#e6edf3;}
+  .ch-target,.ch-head label{color:#9aa4ae;}
+  .ch-stat{background:#20262c;}
+  .ch-stat .v{color:#e6edf3;}
+  .ch-out{background:#20262c;color:#c9d1d9;}
+  .ch-chart{background:#20262c;}
+  .ch-head select,.ch-head input,.ch-field input,.ch-list input[type=date]{background:#20262c;color:#e6edf3;border-color:#333a42;}
+  .ch-list li{color:#aab4be;border-color:#2b3138;}
+}

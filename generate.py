@@ -203,6 +203,8 @@ def main():
     triage_css = _read_asset("triage.css")
     triage_js = _read_asset("triage.js")
     hospital_css = _read_asset("hospital.css")
+    chronic_css = _read_asset("chronic.css")
+    chronic_js = _read_asset("chronic.js")
     hosp_data = load_hospitals()
     hospitals_html = build_hospitals(hosp_data)
 
@@ -398,6 +400,7 @@ h2 a:hover {{ text-decoration: underline; }}
 .dl-bar.done {{ opacity: 0; }}
 __TRIAGE_CSS__
 __HOSPITAL_CSS__
+__CHRONIC_CSS__
 .dl-bar i {{ display: block; height: 100%; width: 0;
   background: linear-gradient(90deg,#10b981,#34d399); transition: width .25s ease; }}
 </style>
@@ -414,6 +417,7 @@ __HOSPITAL_CSS__
     <button class="tab-btn" onclick="switchTab('disease')" id="btn-disease">疾病查询</button>
     <button class="tab-btn" onclick="switchTab('videos')" id="btn-videos">健康大视野</button>
     <button class="tab-btn" onclick="switchTab('hospitals')" id="btn-hospitals">医院挂号</button>
+    <button class="tab-btn" onclick="switchTab('chronic')" id="btn-chronic">慢病管理</button>
   </div>
 </header>
 <main>
@@ -476,6 +480,10 @@ __HOSPITAL_CSS__
       <button class="hosp-city" onclick="filterHospCity('凯里', this)">凯里</button>
     </div>
     {hospitals_html}
+  </div>
+
+  <div id="tab-chronic" style="display: none;">
+    <div id="chronic-app"></div>
   </div>
 
   <div class="tab-content" id="tab-videos" style="display: none;">
@@ -680,10 +688,12 @@ function switchTab(tab) {{
   document.getElementById('tab-disease').style.display = 'none';
   document.getElementById('tab-videos').style.display = 'none';
   document.getElementById('tab-hospitals').style.display = 'none';
+  document.getElementById('tab-chronic').style.display = 'none';
   document.getElementById('btn-news').classList.remove('active');
   document.getElementById('btn-disease').classList.remove('active');
   document.getElementById('btn-videos').classList.remove('active');
   document.getElementById('btn-hospitals').classList.remove('active');
+  document.getElementById('btn-chronic').classList.remove('active');
   document.getElementById('tab-' + tab).style.display = 'block';
   document.getElementById('btn-' + tab).classList.add('active');
   localStorage.setItem('lastActiveTab', tab);
@@ -947,12 +957,15 @@ window.onload = function(){{
 }}
 </script>
 <script>__TRIAGE_JS__</script>
+<script>__CHRONIC_JS__</script>
 </body>
 </html>'''
 
     html_doc = (html_doc.replace("__TRIAGE_CSS__", triage_css)
                     .replace("__TRIAGE_JS__", triage_js)
-                    .replace("__HOSPITAL_CSS__", hospital_css))
+                    .replace("__HOSPITAL_CSS__", hospital_css)
+                    .replace("__CHRONIC_CSS__", chronic_css)
+                    .replace("__CHRONIC_JS__", chronic_js))
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html_doc)
