@@ -181,21 +181,120 @@
   }
 
   /* ---------------- 图表 ---------------- */
-  function chart() {
-    var rs = recs().filter(function (r) { return r.sbp != null && r.dbp != null; }).slice(-14);
-    if (rs.length < 2) return '';
-    var W = 320, H = 96, padv = 12;
-    var vals = rs.reduce(function (a, r) { return a.concat([r.sbp, r.dbp]); }, []);
-    var minY = Math.max(30, Math.min.apply(null, vals) - 12);
-    var maxY = Math.min(230, Math.max.apply(null, vals) + 12);
-    function x(i) { return padv + i * (W - padv * 2) / (rs.length - 1); }
-    function y(v) { return H - padv - (v - minY) / (maxY - minY) * (H - padv * 2); }
-    var sP = rs.map(function (r, i) { return x(i) + ',' + y(r.sbp); }).join(' ');
-    var dP = rs.map(function (r, i) { return x(i) + ',' + y(r.dbp); }).join(' ');
-    return '<div class="ch-chart"><svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="96" role="img" aria-label="近期血压趋势">'
-      + '<polyline points="' + sP + '" fill="none" stroke="#c0392b" stroke-width="2"/>'
-      + '<polyline points="' + dP + '" fill="none" stroke="#2b6cb0" stroke-width="2"/>'
-      + '</svg><div style="font-size:11px;color:#98a0aa;padding:0 6px 4px">红线=收缩压，蓝线=舒张压，最近 ' + rs.length + ' 次记录</div></div>';
+  function chartBP() {
+    var t = bpTarget(P());
+    var rs = recs().filter(function (r) { return r.sbp != null && r.dbp != null; }).slice(-8);
+    if (rs.length < 2) return '<div class="ch-empty">再记 1 次就能看到趋势线（至少 2 次）</div>';
+    var W = 340, H = 190, pl = 36, pr = 18, pt = 20, pb = 30;
+    var vals = rs.reduce(function (a, r) { return a.concat([r.sbp, r.dbp]); }, []).concat([t.sys, t.dia]);
+    var lo = Math.max(30, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10);
+    var hi = Math.min(220, Math.ceil((Math.max.apply(null, vals) + 6) / 10) * 10);
+    function x(i) { return pl + i * (W - pl - pr) / (rs.length - 1); }
+    function y(v) { return H - pb - (v - lo) / (hi - lo) * (H - pt - pb); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="近期血压趋势">';
+    // 横向网格 + 刻度
+    [lo, (lo + hi) / 2, hi].forEach(function (v) {
+      svg += '<line x1="' + pl + '" y1="' + y(v) + '" x2="' + (W - pr) + '" y2="' + y(v) + '" stroke="#eceff3" stroke-width="1"/>'
+        + '<text x="' + (pl - 4) + '" y="' + (y(v) + 3) + '" font-size="9" fill="#a9b1bb" text-anchor="end">' + Math.round(v) + '</text>';
+    });
+    // 目标线
+    svg += '<line x1="' + pl + '" y1="' + y(t.sys) + '" x2="' + (W - pr) + '" y2="' + y(t.sys) + '" stroke="#8ec5a4" stroke-width="1" stroke-dasharray="4 3"/>'
+      + '<line x1="' + pl + '" y1="' + y(t.dia) + '" x2="' + (W - pr) + '" y2="' + y(t.dia) + '" stroke="#8ec5a4" stroke-width="1" stroke-dasharray="4 3"/>'
+;
+    // 折线
+    var sP = [], dP = [];
+    rs.forEach(function (r, i) {
+      sP.push(x(i) + ',' + y(r.sbp));
+      dP.push(x(i) + ',' + y(r.dbp));
+    });
+    svg += '<polyline points="' + sP.join(' ') + '" fill="none" stroke="#c0392b" stroke-width="2"/>'
+      + '<polyline points="' + dP.join(' ') + '" fill="none" stroke="#2b6cb0" stroke-width="2"/>';
+    // 点 + 数值 + 日期
+    rs.forEach(function (r, i) {
+      var xi = x(i);
+      svg += '<circle cx="' + xi + '" cy="' + y(r.sbp) + '" r="2.8" fill="#c0392b"/>'
+        + '<text x="' + xi + '" y="' + (y(r.sbp) - 7) + '" font-size="9.5" font-weight="600" fill="#c0392b" text-anchor="middle">' + r.sbp + '</text>'
+        + '<circle cx="' + xi + '" cy="' + y(r.dbp) + '" r="2.8" fill="#2b6cb0"/>'
+        + '<text x="' + xi + '" y="' + (y(r.dbp) + 14) + '" font-size="9.5" font-weight="600" fill="#2b6cb0" text-anchor="middle">' + r.dbp + '</text>'
+        + '<text x="' + xi + '" y="' + (H - 8) + '" font-size="8.5" fill="#a9b1bb" text-anchor="middle">' + r.date.slice(5) + '</text>';
+    });
+    svg += '</svg>';
+    return '<div class="ch-chart">' + svg
+      + '<div class="ch-legend"><i style="background:#c0392b"></i>收缩压 <i style="background:#2b6cb0"></i>舒张压 '
+      + '<i class="ln-dash"></i>目标 ' + t.sys + '/' + t.dia + ' · 最近 ' + rs.length + ' 次</div></div>';
+  }
+
+  function chartGlu() {
+    var rs = recs().filter(function (r) {
+      return (r.fpg != null || r.ppg != null) && r.date;
+    }).slice(-8);
+    if (rs.length < 2) return '<div class="ch-empty">再记 1 次血糖就能看到趋势线（至少 2 次）</div>';
+    var W = 340, H = 180, pl = 36, pr = 18, pt = 18, pb = 30;
+    var vals = rs.reduce(function (a, r) {
+      if (r.fpg != null) a.push(r.fpg);
+      if (r.ppg != null) a.push(r.ppg);
+      return a;
+    }, []).concat([7.0, 10.0]);
+    var lo = Math.max(2, Math.floor(Math.min.apply(null, vals) - 0.6));
+    var hi = Math.min(20, Math.ceil(Math.max.apply(null, vals) + 0.6));
+    function x(i) { return pl + i * (W - pl - pr) / (rs.length - 1); }
+    function y(v) { return H - pb - (v - lo) / (hi - lo) * (H - pt - pb); }
+    var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" height="' + H + '" role="img" aria-label="近期血糖趋势">';
+    [lo, (lo + hi) / 2, hi].forEach(function (v) {
+      svg += '<line x1="' + pl + '" y1="' + y(v) + '" x2="' + (W - pr) + '" y2="' + y(v) + '" stroke="#eceff3" stroke-width="1"/>'
+        + '<text x="' + (pl - 4) + '" y="' + (y(v) + 3) + '" font-size="9" fill="#a9b1bb" text-anchor="end">' + v.toFixed(1) + '</text>';
+    });
+    svg += '<line x1="' + pl + '" y1="' + y(7) + '" x2="' + (W - pr) + '" y2="' + y(7) + '" stroke="#8ec5a4" stroke-width="1" stroke-dasharray="4 3"/>'
+      + '<line x1="' + pl + '" y1="' + y(10) + '" x2="' + (W - pr) + '" y2="' + y(10) + '" stroke="#e0b98a" stroke-width="1" stroke-dasharray="4 3"/>'
+;
+    ['fpg', 'ppg'].forEach(function (k, si) {
+      var color = si === 0 ? '#2b6cb0' : '#c9761b';
+      var pts = [], has = false;
+      rs.forEach(function (r, i) {
+        if (r[k] != null) { pts.push(x(i) + ',' + y(r[k])); has = true; }
+      });
+      if (!has) return;
+      svg += '<polyline points="' + pts.join(' ') + '" fill="none" stroke="' + color + '" stroke-width="2"/>';
+      rs.forEach(function (r, i) {
+        if (r[k] == null) return;
+        var dy = si === 0 ? -7 : 13;
+        svg += '<circle cx="' + x(i) + '" cy="' + y(r[k]) + '" r="2.8" fill="' + color + '"/>'
+          + '<text x="' + x(i) + '" y="' + (y(r[k]) + dy) + '" font-size="9.5" font-weight="600" fill="' + color + '" text-anchor="middle">' + f1(r[k]) + '</text>';
+      });
+    });
+    rs.forEach(function (r, i) {
+      svg += '<text x="' + x(i) + '" y="' + (H - 8) + '" font-size="8.5" fill="#a9b1bb" text-anchor="middle">' + r.date.slice(5) + '</text>';
+    });
+    svg += '</svg>';
+    return '<div class="ch-chart">' + svg
+      + '<div class="ch-legend"><i style="background:#2b6cb0"></i>空腹 <i style="background:#c9761b"></i>餐后 2h '
+      + '<i class="ln-dash"></i>目标 空腹 7.0 / 餐后 10.0 · 最近 ' + rs.length + ' 次</div></div>';
+  }
+
+  function recentBP() {
+    var t = bpTarget(P());
+    var rs = recs().filter(function (r) { return r.sbp != null && r.dbp != null; }).slice(-5).reverse();
+    if (!rs.length) return '';
+    return '<div class="ch-sub">最近 5 次（数值可对照目标看）</div>'
+      + '<table class="ch-mini"><thead><tr><th>日期</th><th>血压</th><th>目标</th><th>判断</th></tr></thead><tbody>'
+      + rs.map(function (r) {
+        var ok = r.sbp < t.sys && r.dbp < t.dia;
+        return '<tr><td>' + r.date.slice(5) + '</td><td>' + r.sbp + '/' + r.dbp + '</td><td>&lt;' + t.sys + '/' + t.dia + '</td>'
+          + '<td class="' + (ok ? 'ok' : 'warn') + '">' + (ok ? '达标' : '超标') + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function recentGlu() {
+    var rs = recs().filter(function (r) { return r.fpg != null || r.ppg != null || r.hba1c != null; }).slice(-5).reverse();
+    if (!rs.length) return '';
+    return '<div class="ch-sub">最近 5 次血糖记录</div>'
+      + '<table class="ch-mini"><thead><tr><th>日期</th><th>空腹</th><th>餐后2h</th><th>HbA1c</th></tr></thead><tbody>'
+      + rs.map(function (r) {
+        return '<tr><td>' + r.date.slice(5) + '</td>'
+          + '<td class="' + (r.fpg != null && r.fpg > 7.0 ? 'warn' : '') + '">' + (r.fpg != null ? f1(r.fpg) : '—') + '</td>'
+          + '<td class="' + (r.ppg != null && r.ppg > 10.0 ? 'warn' : '') + '">' + (r.ppg != null ? f1(r.ppg) : '—') + '</td>'
+          + '<td class="' + (r.hba1c != null && r.hba1c > 7.0 ? 'warn' : '') + '">' + (r.hba1c != null ? r.hba1c.toFixed(1) : '—') + '</td></tr>';
+      }).join('') + '</tbody></table>';
   }
 
   /* ---------------- 随访清单 ---------------- */
@@ -305,7 +404,8 @@
       + statBox('近 7 天达标率', s7 ? s7.rate + '%' : '—', '目标 ' + t.sys + '/' + t.dia, s7 && s7.rate < 60 ? 'warn' : 'good')
       + statBox('近 30 天达标率', s30 ? s30.rate + '%' : '—', s30 ? s30.n + ' 次' : '暂无', s30 && s30.rate < 60 ? 'warn' : 'good')
       + '</div>'
-      + chart()
+      + chartBP()
+      + recentBP()
       + followHTML(FOLLOW_BP)
       + '<div class="ch-row" style="margin-top:12px">'
       + '<button class="ch-save" data-act="icsBP">导出血压测量提醒（.ics）</button>'
@@ -334,6 +434,8 @@
       + statBox('近 30 天餐后均值', g && g.ppg != null ? f1(g.ppg) + ' mmol/L' : '—', '目标 <10.0', g && g.ppg != null && g.ppg > 10.0 ? 'warn' : 'good')
       + statBox('最近 HbA1c', a1c != null ? a1c.toFixed(1) + '%' : '—', '目标 <' + a1cTarget.toFixed(1) + '%', a1c != null && a1c > a1cTarget ? 'warn' : 'good')
       + '</div>'
+      + chartGlu()
+      + recentGlu()
       + followHTML(FOLLOW_DM)
       + '<div class="ch-row" style="margin-top:12px">'
       + '<button class="ch-save" data-act="icsGlu">导出血糖监测提醒（.ics）</button>'
