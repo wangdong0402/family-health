@@ -323,12 +323,12 @@ __TRIAGE_CSS__
 <main>
   <div id="tab-news">{cards_html}</div>
   <div id="tab-disease" style="display: none;">
+    <div class="triage-modes" id="triage-modebar">
+      <button type="button" class="triage-mode active" id="mode-triage" onclick="setTriageMode('triage')">症状分诊</button>
+      <button type="button" class="triage-mode" id="mode-search" onclick="setTriageMode('search')">按病名搜索</button>
+      <span class="triage-clear" onclick="clearTriage()">清空</span>
+    </div>
     <div class="triage-box" id="triage-box">
-      <div class="triage-modes">
-        <button type="button" class="triage-mode active" id="mode-triage" onclick="setTriageMode('triage')">症状分诊</button>
-        <button type="button" class="triage-mode" id="mode-search" onclick="setTriageMode('search')">按病名搜索</button>
-        <span class="triage-clear" onclick="clearTriage()">清空</span>
-      </div>
       <textarea id="triage-input" class="triage-input" rows="3" placeholder="用一句话描述症状和人群，例如：孩子两天没排便，肚子胀"></textarea>
       <div class="triage-hint">直接写年龄和持续时间更准，例如「65 岁，胸口闷 2 小时，还出汗」</div>
       <div class="triage-samples">

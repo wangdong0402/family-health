@@ -348,7 +348,7 @@ function renderTriage(q, mode, removed) {
     + '<div class="t-tip">' + (recognized.length ? '识别到的症状可以点 × 去掉，结果会重新计算' : '没有识别到明确症状，可以再补一句持续时间或部位') + '</div></div>';
 
   html += list.length
-    ? '<div class="t-title t-title-out">可能相关（按 symptom 匹配度排序，不是诊断）</div>' + list.map(tHitCard).join('')
+    ? '<div class="t-title t-title-out">可能相关（常见病优先 + 症状匹配度排序，不是诊断）</div>' + list.map(tHitCard).join('')
     : '<div class="search-tips">疾病库里没有很接近的条目，下面的就医建议仍然适用。</div>';
 
   html += tSteps(list, depts[0]);
@@ -406,6 +406,8 @@ function setTriageMode(mode) {
 function clearTriage() {
   var t = document.getElementById('triage-input');
   if (t) t.value = '';
+  var s = document.getElementById('disease-search');
+  if (s) s.value = '';
   TRIAGE_STATE.removed = new Set();
   var box = document.getElementById('disease-results');
   if (box) box.innerHTML = '<div class="search-tips">请选择科室或输入疾病名称查询。</div>';
