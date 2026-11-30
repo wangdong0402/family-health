@@ -101,12 +101,25 @@ def build_cards(items):
     return filter_html + "\n".join(cards)
 
 
+def _read_asset(name):
+    """读取 assets/ 下的注入资源（CSS / JS），缺失时返回空串，保证不阻断构建。"""
+    path = os.path.join("assets", name)
+    if not os.path.exists(path):
+        print(f"[提示] 未找到 {path}，该项留空")
+        return ""
+    with open(path, "r", encoding="utf-8") as f:
+        return f.read()
+
+
 def main():
     data = load_data()
     items = data.get("items", [])
     updated = format_relative_time(data.get("updated", ""))
     count = data.get("count", len(items))
     cards_html = build_cards(items)
+
+    triage_css = _read_asset("triage.css")
+    triage_js = _read_asset("triage.js")
 
     os.makedirs("dist", exist_ok=True)
 
@@ -289,6 +302,7 @@ h2 a:hover {{ text-decoration: underline; }}
   opacity: 1; transition: opacity .5s ease;
 }}
 .dl-bar.done {{ opacity: 0; }}
+__TRIAGE_CSS__
 .dl-bar i {{ display: block; height: 100%; width: 0;
   background: linear-gradient(90deg,#10b981,#34d399); transition: width .25s ease; }}
 </style>
@@ -309,6 +323,26 @@ h2 a:hover {{ text-decoration: underline; }}
 <main>
   <div id="tab-news">{cards_html}</div>
   <div id="tab-disease" style="display: none;">
+    <div class="triage-box" id="triage-box">
+      <div class="triage-modes">
+        <button type="button" class="triage-mode active" id="mode-triage" onclick="setTriageMode('triage')">症状分诊</button>
+        <button type="button" class="triage-mode" id="mode-search" onclick="setTriageMode('search')">按病名搜索</button>
+        <span class="triage-clear" onclick="clearTriage()">清空</span>
+      </div>
+      <textarea id="triage-input" class="triage-input" rows="3" placeholder="用一句话描述症状和人群，例如：孩子两天没排便，肚子胀"></textarea>
+      <div class="triage-hint">直接写年龄和持续时间更准，例如「65 岁，胸口闷 2 小时，还出汗」</div>
+      <div class="triage-samples">
+        <button type="button" class="triage-sample" onclick="triageSample(this)">孩子两天没排便，肚子胀</button>
+        <button type="button" class="triage-sample" onclick="triageSample(this)">反复发烧咳嗽三天</button>
+        <button type="button" class="triage-sample" onclick="triageSample(this)">头晕恶心，站起来眼前发黑</button>
+        <button type="button" class="triage-sample" onclick="triageSample(this)">腰疼，一条腿发麻</button>
+        <button type="button" class="triage-sample" onclick="triageSample(this)">眼睛红痒，有分泌物</button>
+        <button type="button" class="triage-sample" onclick="triageSample(this)">我爸胸口闷还出汗</button>
+      </div>
+      <button type="button" class="triage-go" onclick="runTriage()">开始分诊</button>
+    </div>
+
+    <div id="search-mode-box" style="display: none;">
     <div class="search-container">
       <input type="text" id="disease-search" class="search-input" placeholder="🔍 输入疾病名称（如：感冒、高血压）..." oninput="debounceSearch()">
     </div>
@@ -322,6 +356,7 @@ h2 a:hover {{ text-decoration: underline; }}
       <button class="dept-btn" onclick="filterDept('五官科', this)">五官科</button>
       <button class="dept-btn" onclick="filterDept('皮肤科', this)">皮肤科</button>
       <button class="dept-btn" onclick="filterDept('中医科', this)">中医科</button>
+    </div>
     </div>
     <div id="disease-results">
       <div class="search-tips">请选择科室或输入疾病名称查询。</div>
@@ -536,7 +571,14 @@ function switchTab(tab) {{
   localStorage.setItem('lastActiveTab', tab);
   if (tab === 'disease') {{
     showDiseaseLoadingTip();
-    loadDiseaseData().then(performSearch, function (err) {{
+    loadDiseaseData().then(function () {{
+      if (TRIAGE_STATE.mode === 'triage') {{
+        var q = document.getElementById('triage-input').value.trim();
+        renderTriage(q, 'triage', TRIAGE_STATE.removed);
+      }} else {{
+        performSearch();
+      }}
+    }}, function (err) {{
       document.getElementById('disease-results').innerHTML =
         '<div class="search-tips" style="color:red;">⚠️ 加载失败: ' + err.message + '</div>';
     }});
@@ -728,8 +770,11 @@ window.onload = function(){{
   }}
 }}
 </script>
+<script>__TRIAGE_JS__</script>
 </body>
 </html>'''
+
+    html_doc = html_doc.replace("__TRIAGE_CSS__", triage_css).replace("__TRIAGE_JS__", triage_js)
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html_doc)
