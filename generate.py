@@ -7,6 +7,7 @@ from datetime import datetime, timezone, timedelta
 NEWS_FILE = "data/news.json"
 INDEX_FILE = "data/search_index.json"
 VIDEO_FILE = "data/videos_index.json"
+HOSP_FILE = "data/hospitals.json"
 OUTPUT_FILE = "dist/index.html"
 
 
@@ -111,6 +112,82 @@ def _read_asset(name):
         return f.read()
 
 
+def load_hospitals():
+    if not os.path.exists(HOSP_FILE):
+        return {"updated": "", "cities": []}
+    with open(HOSP_FILE, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def build_hospitals(data):
+    cities = (data or {}).get("cities", [])
+    if not cities:
+        return '<div class="empty">还没有医院数据，请把 data/hospitals.json 放进来。</div>'
+
+    parts = []
+    _upd = (data or {}).get("updated", "")
+    _notice = (data or {}).get("notice", "")
+    if _notice:
+        parts.append('<div class="hosp-notice">信息核对：' + html.escape(_upd) + '　' + html.escape(_notice) + '</div>')
+    for c in cities:
+        city = html.escape(c.get("city", ""))
+        parts.append('<div class="hosp-section-title" data-city-title="' + city + '">' + city + '</div>')
+        for it in c.get("items", []):
+            name = html.escape(it.get("name", ""))
+            level = html.escape(it.get("level", ""))
+            addr = html.escape(it.get("addr", ""))
+            wechat = html.escape(it.get("wechat", ""))
+            wx_path = html.escape(it.get("wechat_path", ""))
+            phone = html.escape(it.get("phone", ""))
+            phone_note = html.escape(it.get("phone_note", ""))
+            web = it.get("web", "")
+            web_label = html.escape(it.get("web_label", "官网"))
+            platform = it.get("platform", "")
+            note = html.escape(it.get("note", ""))
+            tags = "".join('<span class="hosp-tag">' + html.escape(t) + '</span>' for t in it.get("tags", []))
+
+            btns = []
+            if wechat:
+                # 用 data-copy 传值，避免在 onclick 里拼引号
+                btns.append('<button class="hosp-btn wx" data-copy="' + wechat + '">微信预约 · 复制名称</button>')
+            if web:
+                btns.append('<a class="hosp-btn web" href="' + html.escape(web) + '" target="_blank" rel="noopener">' + web_label + '</a>')
+            if phone:
+                btns.append('<a class="hosp-btn tel" href="tel:' + phone.replace(" ", "") + '">☎ ' + phone + '</a>')
+            web_gh = it.get("web_gh", "")
+            if web_gh:
+                btns.append('<a class="hosp-btn gh" href="' + html.escape(web_gh) + '" target="_blank" rel="noopener">12320 网页挂号</a>')
+            if platform:
+                btns.append(
+                    '<a class="hosp-btn pf" href="https://www.guizhou12320.org.cn/yygh/guide/reservation_guide.html" '
+                    'target="_blank" rel="noopener">12320 平台</a>'
+                )
+
+            wx_block = ""
+            if wechat:
+                wx_block = '<div class="hosp-wx-name">公众号 / 小程序：<b>' + wechat + '</b></div>'
+                if wx_path:
+                    wx_block += '<div class="hosp-path">' + wx_path + '</div>'
+                if phone_note:
+                    wx_block += '<div class="hosp-path">电话备注：' + phone_note + '</div>'
+
+            note_block = ('<div class="hosp-note">🕒 ' + note + '</div>') if note else ""
+
+            parts.append(
+                '<div class="hosp-card" data-city="' + city + '">'
+                + '<div class="hosp-head"><div class="hosp-name">' + name + '</div>'
+                + '<span class="hosp-level">' + level + '</span></div>'
+                + '<div class="hosp-tags">' + tags + '</div>'
+                + '<div class="hosp-addr">📍 ' + addr + '</div>'
+                + '<div class="hosp-actions">' + "".join(btns) + '</div>'
+                + ('<div class="hosp-gh-hint">网页版：进站后按医院名 / 科室检索，实名注册后约 7 日内号源，凭身份证和短信到院取号</div>' if web_gh else '')
+                + wx_block + note_block
+                + '</div>'
+            )
+
+    return "".join(parts)
+
+
 def main():
     data = load_data()
     items = data.get("items", [])
@@ -120,6 +197,9 @@ def main():
 
     triage_css = _read_asset("triage.css")
     triage_js = _read_asset("triage.js")
+    hospital_css = _read_asset("hospital.css")
+    hosp_data = load_hospitals()
+    hospitals_html = build_hospitals(hosp_data)
 
     os.makedirs("dist", exist_ok=True)
 
@@ -303,6 +383,7 @@ h2 a:hover {{ text-decoration: underline; }}
 }}
 .dl-bar.done {{ opacity: 0; }}
 __TRIAGE_CSS__
+__HOSPITAL_CSS__
 .dl-bar i {{ display: block; height: 100%; width: 0;
   background: linear-gradient(90deg,#10b981,#34d399); transition: width .25s ease; }}
 </style>
@@ -318,6 +399,7 @@ __TRIAGE_CSS__
     <button class="tab-btn active" onclick="switchTab('news')" id="btn-news">每日资讯</button>
     <button class="tab-btn" onclick="switchTab('disease')" id="btn-disease">疾病查询</button>
     <button class="tab-btn" onclick="switchTab('videos')" id="btn-videos">健康大视野</button>
+    <button class="tab-btn" onclick="switchTab('hospitals')" id="btn-hospitals">医院挂号</button>
   </div>
 </header>
 <main>
@@ -363,6 +445,25 @@ __TRIAGE_CSS__
     </div>
   </div>
   
+  <div id="tab-hospitals" style="display: none;">
+    <div class="hosp-tip">
+      <b>这里只是「入口导航」，不是挂号系统。</b><br>
+      号源、实名认证、缴费全部由各医院自己的公众号 / 小程序 / 官网提供，本站不保存任何就诊人信息。<br>
+      微信小程序无法从网页直接跳转，所以「微信预约」按钮的作用是<b>复制公众号名称</b>，你去微信搜索关注后按卡片里写的路径点进去。
+    </div>
+    <div class="hosp-unify">
+      <div><b>统一入口</b>：南宁可用 <b>0771-12580（按 6）</b> 广西统一电话预约；贵阳、凯里可用 <a href="https://www.guizhou12320.org.cn/yygh/yyghindex.html" target="_blank" rel="noopener"><b>健康贵州 12320 网页版</b></a>（电脑/手机浏览器直接打开）或同名公众号，贵阳另有「数智贵阳」小程序医保移动支付入口（40 家医院入驻）。</div>
+      <div id="hospNotice" class="hosp-notice"></div>
+    </div>
+    <div class="hosp-citybar">
+      <button class="hosp-city active" onclick="filterHospCity('all', this)">全部</button>
+      <button class="hosp-city" onclick="filterHospCity('南宁', this)">南宁</button>
+      <button class="hosp-city" onclick="filterHospCity('贵阳', this)">贵阳</button>
+      <button class="hosp-city" onclick="filterHospCity('凯里', this)">凯里</button>
+    </div>
+    {hospitals_html}
+  </div>
+
   <div class="tab-content" id="tab-videos" style="display: none;">
   <div class="notice-tip">
     ⚠️ 导航提示：本板块仅收录官方科普频道合集，内容版权归属原发布单位；所有视频仅作知识参考，不能替代医生面诊。
@@ -387,6 +488,7 @@ __TRIAGE_CSS__
   <div class="modal-body" id="modal-body"></div>
 </div>
 <button class="back-to-top" id="backToTop" onclick="scrollToTop()">↑</button>
+<div class="hosp-toast" id="hospToast"></div>
 <script>
 let diseaseData = null;
 let diseaseLoading = null;
@@ -563,9 +665,11 @@ function switchTab(tab) {{
   document.getElementById('tab-news').style.display = 'none';
   document.getElementById('tab-disease').style.display = 'none';
   document.getElementById('tab-videos').style.display = 'none';
+  document.getElementById('tab-hospitals').style.display = 'none';
   document.getElementById('btn-news').classList.remove('active');
   document.getElementById('btn-disease').classList.remove('active');
   document.getElementById('btn-videos').classList.remove('active');
+  document.getElementById('btn-hospitals').classList.remove('active');
   document.getElementById('tab-' + tab).style.display = 'block';
   document.getElementById('btn-' + tab).classList.add('active');
   localStorage.setItem('lastActiveTab', tab);
@@ -758,6 +862,47 @@ function scrollToTop() {{
   window.scrollTo({{ top: 0, behavior: 'smooth' }});
 }}
 
+/* ---------- 医院挂号：城市筛选 / 复制公众号名 ---------- */
+function filterHospCity(city, btn) {{
+  document.querySelectorAll('.hosp-city').forEach(function (b) {{ b.classList.remove('active'); }});
+  if (btn) btn.classList.add('active');
+  document.querySelectorAll('.hosp-card').forEach(function (card) {{
+    card.style.display = (city === 'all' || card.getAttribute('data-city') === city) ? 'block' : 'none';
+  }});
+  document.querySelectorAll('.hosp-section-title').forEach(function (t) {{
+    t.style.display = (city === 'all' || t.getAttribute('data-city-title') === city) ? 'block' : 'none';
+  }});
+}}
+
+function hospToast(msg) {{
+  var t = document.getElementById('hospToast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window.__hospToastTimer);
+  window.__hospToastTimer = setTimeout(function () {{ t.classList.remove('show'); }}, 2600);
+}}
+
+function copyHosp(text) {{
+  var done = function () {{ hospToast('已复制「' + text + '」，去微信搜索这个名字，关注后按卡片里的路径预约'); }};
+  var fallback = function () {{
+    try {{
+      var ta = document.createElement('textarea');
+      ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select(); document.execCommand('copy');
+      document.body.removeChild(ta); done();
+    }} catch (e) {{ hospToast('复制失败，请手动记下：' + text); }}
+  }};
+  if (navigator.clipboard && navigator.clipboard.writeText) {{
+    navigator.clipboard.writeText(text).then(done, fallback);
+  }} else {{ fallback(); }}
+}}
+
+document.addEventListener('click', function (e) {{
+  var b = e.target.closest ? e.target.closest('.hosp-btn.wx') : null;
+  if (b && b.getAttribute('data-copy')) {{ copyHosp(b.getAttribute('data-copy')); }}
+}});
+
 window.onload = function(){{
   const lastTab = localStorage.getItem('lastActiveTab');
   if(lastTab){{
@@ -774,7 +919,9 @@ window.onload = function(){{
 </body>
 </html>'''
 
-    html_doc = html_doc.replace("__TRIAGE_CSS__", triage_css).replace("__TRIAGE_JS__", triage_js)
+    html_doc = (html_doc.replace("__TRIAGE_CSS__", triage_css)
+                    .replace("__TRIAGE_JS__", triage_js)
+                    .replace("__HOSPITAL_CSS__", hospital_css))
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html_doc)
