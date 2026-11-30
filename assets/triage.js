@@ -126,7 +126,7 @@ function tEntries() {
     var dept = String(it.department || '').split(/[，,]/)[0].trim();
     return {
       t: it.title || '',
-      d: String(it.desc || '').slice(0, 110),
+      d: String(it.desc || '').slice(0, 200),
       s: it.symptom || '',
       p: dept,
       m: it.mapped_dept || ''
