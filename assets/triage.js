@@ -19,7 +19,11 @@ var T_SYN = [
   ['几天没拉','便秘'],['排便困难','便秘'],['大便干','便秘'],
   ['嗓子疼','咽痛'],['喉咙疼','咽痛'],
   ['眼睛红','眼红'],['看不清','视物模糊'],
-  ['尿频尿急','尿频'],['腰酸','腰痛'],['腰疼','腰痛'],['腿麻','肢体麻木'],
+  ['尿频尿急','尿频'],['腰疼','腰痛'],['腰酸','腰痛'],['腰背痛','腰痛'],
+  ['腰背酸痛','腰痛'],['腰背部疼痛','腰痛'],['腰骶部酸痛','腰痛'],['腰骶疼痛','腰痛'],
+  ['女性腰痛','腰痛'],['腰膝酸软','腰痛'],['腿麻','肢体麻木'],['脚麻','肢体麻木'],
+  ['手足麻木','肢体麻木'],['偏身麻木','肢体麻木'],['肢体麻木无力','肢体麻木'],
+  ['腿发麻','肢体麻木'],['腿脚发麻','肢体麻木'],['脚发麻','肢体麻木'],['腰腿痛','腰痛'],
   ['眼前发黑','黑矇'],['抽风','抽搐'],['晕倒','昏迷']
 ];
 
@@ -142,7 +146,7 @@ function tEntries() {
 }
 
 function tScore(e, gs, q, IDF) {
-  var symTokens = Array.from(new Set(String(e.s).split(/[，,]/).map(function (x) { return x.trim(); })
+  var symTokens = Array.from(new Set(String(e.s).split(/[，,]/).map(function (x) { return tApplySyn(x.trim()); })
     .filter(function (x) { return x && x.length >= 2 && T_STOP.indexOf(x) < 0; })));
 
   var matched = [], base = 0;
@@ -185,7 +189,7 @@ function tMatchRule(q) {
   return best;
 }
 
-function computeTriage(q, removed) {
+function computeTriage(q, removed, relax) {
   var s = tNorm(tApplySyn(q));
   if (removed && removed.size) {
     removed.forEach(function (t) { s = s.split(tNorm(t)).join(''); });
@@ -212,17 +216,18 @@ function computeTriage(q, removed) {
     return (cb - ca) || (b.sc - a.sc);
   });
 
-  var strong = scored.filter(function (x) { return x.sc >= 1.7 && (x.matched.length >= 1 || x.titleHit); });
+  var thr = relax ? 0.5 : 1.7;
+  var strong = scored.filter(function (x) { return x.sc >= thr && (x.matched.length >= 1 || x.titleHit); });
   var ruleKeys = ruleHit ? (ruleHit.r.keys || []) : [];
   var list;
   if (ruleKeys.length) {
     var keyed = strong.filter(function (x) {
       return ruleKeys.some(function (k) { return x.e.p.indexOf(k) >= 0; }) || (child && x.e.p.indexOf('儿') >= 0);
     });
-    list = keyed.slice(0, 4);
-    if (!list.length) list = strong.slice(0, 3);
+    list = keyed.slice(0, relax ? 3 : 4);
+    if (!list.length && !relax) list = strong.slice(0, 3);
   } else {
-    list = strong.slice(0, 5);
+    list = strong.slice(0, relax ? 3 : 5);
   }
 
   var dScore = {};
@@ -245,6 +250,34 @@ function computeTriage(q, removed) {
   }
 
   return { list: list, depts: depts, rule: ruleHit ? { note: ruleHit.r.note, dept: ruleDept } : null };
+}
+
+/* ---------- 病名匹配（输入的是病名时优先给病名，而不是靠症状硬凑） ---------- */
+function tNameHits(q) {
+  var nq = tNorm(q);
+  if (nq.length < 2) return [];
+  var all = tEntries().entries;
+  var exact = [], contains = [];
+  all.forEach(function (e) {
+    var nt = tNorm(e.t);
+    if (nt === nq) exact.push(e);
+    else if (nt.indexOf(nq) >= 0) contains.push(e);
+  });
+  contains.sort(function (a, b) { return a.t.length - b.t.length; });
+  return exact.concat(contains).slice(0, 6);
+}
+
+/* ---------- 科室兜底：症状一条都没匹配上时，给该科室常见病 ---------- */
+function tDeptFallback(ruleKeys) {
+  if (!ruleKeys || !ruleKeys.length) return [];
+  var all = tEntries().entries.filter(function (e) { return tIsCommon(e.t); });
+  /* 严格按规则里第一个科室取；一个都没有时才退到第二个，避免"骨科"兜出便秘腹泻 */
+  for (var i = 0; i < ruleKeys.length; i++) {
+    var k = ruleKeys[i].slice(0, 2);
+    var out = all.filter(function (e) { return e.p.indexOf(k) >= 0; });
+    if (out.length) return out.slice(0, 3);
+  }
+  return [];
 }
 
 /* ---------- 渲染 ---------- */
@@ -328,6 +361,12 @@ function renderTriage(q, mode, removed) {
   var tri = computeTriage(q, removed);
   var list = tri.list, depts = tri.depts, rule = tri.rule;
 
+  /* 输入的是精确病名时，科室以该条目自身科室为准，不被"相关条目"的科室带偏 */
+  var exactName = tEntries().entries.filter(function (e) { return tNorm(e.t) === tNorm(q); })[0];
+  if (exactName && exactName.p) {
+    depts = [exactName.p];
+  }
+
   var recognized = [];
   list.forEach(function (x) { x.matched.forEach(function (t) { if (recognized.indexOf(t) < 0) recognized.push(t); }); });
   recognized = recognized.slice(0, 6);
@@ -342,17 +381,57 @@ function renderTriage(q, mode, removed) {
       }).join('') + '</div>'
     : '';
 
-  var html = '<div class="t-card"><div class="t-title">建议就诊科室</div>'
+  /* ① 病名命中：用户填的本身就是病名（高血压 / 糖尿病 / 近视…），先给病名，别用症状硬凑 */
+  var nameHits = tNameHits(q);
+  var html = '';
+  if (nameHits.length) {
+    html += '<div class="t-title t-title-out">病名匹配（站内疾病库里的同名 / 相关条目）</div>'
+      + nameHits.map(function (e) {
+        var safe = tEsc(e.t).replace(/'/g, "\\'");
+        var ty = 'https://h5.baike.qq.com/mobile/search.html?search=' + encodeURIComponent(e.t);
+        return '<div class="t-hit" onclick="triageDetail(\'' + safe + '\')">'
+          + '<h3>' + tEsc(e.t) + (tNorm(e.t) === tNorm(q) ? ' <span class="t-exact">同名条目</span>' : '') + '</h3>'
+          + '<div class="t-meta">' + tEsc(e.p) + (e.m && e.m !== e.p ? ' · ' + tEsc(e.m) : '') + '</div>'
+          + '<p>' + tEsc(e.d) + '</p>'
+          + '<div class="t-links">'
+          + '<a href="javascript:;" onclick="event.stopPropagation();triageDetail(\'' + safe + '\')">查看本页要点</a>'
+          + '<a href="' + ty + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">腾讯医典延伸阅读 →</a>'
+          + '</div></div>';
+      }).join('');
+  }
+
+  /* ② 症状分诊（科室 + 识别症状），病名命中时仍然保留，方便同时看该挂哪个科 */
+  html += '<div class="t-card"><div class="t-title">建议就诊科室</div>'
     + '<div class="t-depts">' + deptHtml + '</div>'
     + ruleHtml + chips
     + '<div class="t-tip">' + (recognized.length ? '识别到的症状可以点 × 去掉，结果会重新计算' : '没有识别到明确症状，可以再补一句持续时间或部位') + '</div></div>';
 
-  html += list.length
-    ? '<div class="t-title t-title-out">可能相关（常见病优先 + 症状匹配度排序，不是诊断）</div>' + list.map(tHitCard).join('')
-    : '<div class="search-tips">疾病库里没有很接近的条目，下面的就医建议仍然适用。</div>';
+  /* ③ 可能相关；一条都没匹配上时，用该科室常见病兜底，并明确告知这是兜底 */
+  if (list.length) {
+    html += '<div class="t-title t-title-out">可能相关（常见病优先 + 症状匹配度排序，不是诊断）</div>' + list.map(tHitCard).join('');
+  } else {
+    var weak = computeTriage(q, removed, true).list;
+    if (weak.length) {
+      html += '<div class="t-title t-title-out">弱匹配（站内库对这个症状覆盖不全，仅按科室罗列，供了解）</div>'
+        + weak.map(tHitCard).join('');
+    } else {
+      html += '<div class="search-tips">站内的 1500 条疾病库暂时覆盖不到这个症状。下面的科室判断仍然可用，详细内容请用下方腾讯医典入口搜索。</div>';
+    }
+  }
 
+  /* ④ 兜底出口：任何情况下都能一键去腾讯医典搜原句 */
   html += tSteps(list, depts[0]);
+  html += '<a class="t-ty-btn" target="_blank" rel="noopener" '
+    + 'href="https://h5.baike.qq.com/mobile/search.html?search=' + encodeURIComponent(q) + '">'
+    + '站内没找到想要的？把「' + tEsc(q.length > 14 ? q.slice(0, 14) + '…' : q) + '」拿到腾讯医典去搜 →</a>';
+
   box.innerHTML = html;
+}
+
+/* 从规则里取 keys，供兜底用 */
+function matchRuleKeys(q) {
+  var hit = tMatchRule(q);
+  return hit ? (hit.r.keys || []) : [];
 }
 
 /* ---------- 对外接口 ---------- */
