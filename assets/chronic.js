@@ -23,6 +23,7 @@
   var S = null;
   var EDIT = null; // {id, kind:'bp'|'glu'} 正在修改的记录
   var SHOWALL = false;
+  var CH_VER = 'v2.3';
 
   function load() {
     try {
@@ -186,7 +187,7 @@
   function chartBP() {
     var t = bpTarget(P());
     var rs = recs().filter(function (r) { return r.sbp != null && r.dbp != null; }).slice(-8);
-    if (rs.length < 2) return '<div class="ch-empty">再记 1 次就能看到趋势线（至少 2 次）</div>';
+    if (rs.length < 2) return '<div class="ch-empty">再记 1 次完整血压（收缩压 + 舒张压）就能看到趋势线，至少需要 2 次</div>';
     var W = 340, H = 190, pl = 36, pr = 18, pt = 20, pb = 30;
     var vals = rs.reduce(function (a, r) { return a.concat([r.sbp, r.dbp]); }, []).concat([t.sys, t.dia]);
     var lo = Math.max(30, Math.floor((Math.min.apply(null, vals) - 6) / 10) * 10);
@@ -275,14 +276,17 @@
 
   function recentBP() {
     var t = bpTarget(P());
-    var rs = recs().filter(function (r) { return r.sbp != null && r.dbp != null; }).slice(-5).reverse();
+    var rs = recs().filter(function (r) { return r.sbp != null || r.dbp != null || r.waist != null; }).slice(-5).reverse();
     if (!rs.length) return '';
     return '<div class="ch-sub">最近 5 次（可点「改」「删」）</div>'
-      + '<table class="ch-mini"><thead><tr><th>日期</th><th>血压</th><th>目标</th><th>判断</th><th class="ops">操作</th></tr></thead><tbody>'
+      + '<table class="ch-mini"><thead><tr><th>日期</th><th>血压</th><th>腰围</th><th>目标</th><th>判断</th><th class="ops">操作</th></tr></thead><tbody>'
       + rs.map(function (r) {
-        var ok = r.sbp < t.sys && r.dbp < t.dia;
-        return '<tr><td>' + r.date.slice(5) + '</td><td>' + r.sbp + '/' + r.dbp + '</td><td>&lt;' + t.sys + '/' + t.dia + '</td>'
-          + '<td class="' + (ok ? 'ok' : 'warn') + '">' + (ok ? '达标' : '超标') + '</td>'
+        var hasBP = r.sbp != null && r.dbp != null;
+        var ok = hasBP && r.sbp < t.sys && r.dbp < t.dia;
+        return '<tr><td>' + r.date.slice(5) + '</td><td>' + (hasBP ? r.sbp + '/' + r.dbp : '—') + '</td>'
+          + '<td class="' + (r.waist != null && r.waist >= (P().sex === 'f' ? 85 : 90) ? 'warn' : '') + '">' + (r.waist != null ? f1(r.waist) : '—') + '</td>'
+          + '<td>&lt;' + t.sys + '/' + t.dia + '</td>'
+          + '<td class="' + (hasBP ? (ok ? 'ok' : 'warn') : '') + '">' + (hasBP ? (ok ? '达标' : '超标') : '—') + '</td>'
           + '<td class="ops">' + rowOps(r.id) + '</td></tr>';
       }).join('') + '</tbody></table>'
       + '<div style="text-align:right"><button class="ch-tiny" data-act="allRecs">查看全部记录 / 批量管理 ›</button></div>';
@@ -463,7 +467,7 @@
       + '<div class="ch-target">以下全部用档案里的年龄、性别、身高、体重算出，改上面任一数字都会跟着变。</div>'
       + '<div class="ch-out ' + cls + '" style="margin-top:0"><span class="big">BMI ' + v.toFixed(1) + '（' + bmiLabel(v) + '）</span>'
       + '理想体重区间（BMI 18.5–23.9）：<b>' + loW.toFixed(1) + '–' + hiW.toFixed(1) + ' kg</b>，你当前 ' + p.weight + ' kg，' + gap + '。<br>'
-      + '腰围上限 ' + waistCut + ' cm' + (lastWaist != null ? '，最近一次记录 ' + f1(lastWaist) + ' cm' : '（尚无腰围记录）') + '。<br>'
+      + '腰围上限 ' + waistCut + ' cm' + (lastWaist != null ? '，最近一次记录 ' + f1(lastWaist) + ' cm' + (lastWaist >= waistCut ? '<b style="color:#c9761b">（已超上限）</b>' : '') : '（尚无腰围记录，可在下方血压表单的「腰围cm」里填一次）') + '。<br>'
       + '每日饮水参考约 ' + water + ' ml（按 30 ml/kg 估）；食盐 &lt;5 g/天；每周中等强度运动 150 分钟 + 2 次抗阻训练；睡眠 7–9 小时。'
       + '</div>'
       + '<div class="ch-sub">按你的年龄性别，这些筛查值得排进日程</div>'
@@ -479,11 +483,13 @@
     return '<div class="ch-card">'
       + '<h3>高血压管理 <span class="ch-badge">目标 ' + t.sys + '/' + t.dia + '</span></h3>'
       + '<div class="ch-target">' + esc(t.note) + '；家庭自测判读阈值 <b>135/85</b>（相当于诊室 140/90）。</div>'
-      + '<div class="ch-sub">记录一次血压（静坐 5 分钟后测，取两次平均）</div>'
+      + '<div class="ch-sub">记录一次血压（静坐 5 分钟后测，取两次平均）；体重、腰围可只填一项，也可不填</div>'
       + '<div class="ch-row ch-form">'
       + '<div class="ch-field"><span>日期</span><input type="date" data-f="date" value="' + today() + '"></div>'
       + '<div class="ch-field"><span>收缩压</span><input type="number" data-f="sbp" placeholder="120"></div>'
       + '<div class="ch-field"><span>舒张压</span><input type="number" data-f="dbp" placeholder="80"></div>'
+      + '<div class="ch-field"><span>体重kg</span><input type="number" step="0.1" data-f="weight" placeholder="70"></div>'
+      + '<div class="ch-field"><span>腰围cm</span><input type="number" step="0.5" data-f="waist" placeholder="90"></div>'
       + '<button class="ch-save" data-act="saveBP">' + (EDIT && EDIT.kind === 'bp' ? '保存修改' : '保存') + '</button>'
       + (EDIT && EDIT.kind === 'bp' ? '<button class="ch-del" data-act="cancelEdit">取消</button>' : '')
       + '</div>'
@@ -606,7 +612,7 @@
       + bpCardHTML()
       + dmCardHTML()
       + calcHTML()
-      + '<div class="ch-foot">数据只存在你这台设备的浏览器里（localStorage），不上传任何服务器。'
+      + '<div class="ch-foot"><span id="chVer">慢病管理模块 ' + CH_VER + '</span>（用于核对是否加载到最新版）<br>数据只存在你这台设备的浏览器里（localStorage），不上传任何服务器。'
       + '<br>换设备或清缓存前，请用下方按钮导出备份。</div>'
       + '<div class="ch-row" style="justify-content:center;margin-bottom:22px">'
       + '<button class="ch-del" data-act="exportJson">导出全部数据（JSON）</button>'
@@ -687,7 +693,7 @@
         var rr = null;
         for (var i2 = 0; i2 < S.records.length; i2++) if (S.records[i2].id === rid) rr = S.records[i2];
         if (!rr) return;
-        EDIT = { id: rid, kind: (rr.sbp != null || rr.dbp != null) ? 'bp' : 'glu' };
+        EDIT = { id: rid, kind: (rr.sbp != null || rr.dbp != null || rr.waist != null) ? 'bp' : 'glu' };
         render();
         var form = app.querySelectorAll('.ch-form')[EDIT.kind === 'bp' ? 0 : 1];
         if (form) form.scrollIntoView({ block: 'center' });
@@ -710,7 +716,7 @@
 
       if (act === 'saveBP' || act === 'saveGlu') {
         var o = readForm(b.closest ? b.closest('.ch-form') : null);
-        if (o.sbp == null && o.dbp == null && o.fpg == null && o.ppg == null && o.hba1c == null && o.weight == null) {
+        if (o.sbp == null && o.dbp == null && o.fpg == null && o.ppg == null && o.hba1c == null && o.weight == null && o.waist == null) {
           toast('至少填一项数值'); return;
         }
         if (EDIT && EDIT.kind === (act === 'saveBP' ? 'bp' : 'glu')) {
@@ -900,6 +906,7 @@
     if (!app) return;
     load();
     render();
+    console.log('[chronic] ' + CH_VER + ' loaded, waist inputs:', document.querySelectorAll('[data-f="waist"]').length);
     bind();
   }
 
