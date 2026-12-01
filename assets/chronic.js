@@ -418,6 +418,61 @@
       + '</div>';
   }
 
+  // 备份提醒：记录≥10 条且 30 天未导出时提示
+  function backupBanner() {
+    var n = recs().length;
+    if (n < 10) return '';
+    var last = S.lastExport || '';
+    var age = last ? daysBetween(last, today()) : null; // 距上次导出天数（正数）
+    if (age != null && age < 30) {
+      return '<div class="ch-backup ok">已备份：' + (age === 0 ? '今天刚导出过' : '上次导出 ' + age + ' 天前') + '（共 ' + n + ' 条记录）。</div>';
+    }
+    var txt = age == null ? '还没有导出过备份' : '已 ' + age + ' 天没有导出备份';
+    return '<div class="ch-backup"><b>该备份了：</b>' + txt + '，当前共 ' + n + ' 条记录。'
+      + '手机清理软件、清浏览器"网站数据"都会让记录消失，导出一次最稳。'
+      + '<button class="ch-tiny" data-act="exportJson">立即导出</button></div>';
+  }
+
+  // 健康基线卡：只用手填的基础信息算参考值
+  function baselineHTML() {
+    var p = P();
+    var v = bmi(p.height, p.weight);
+    if (!p.height || !p.weight) return '';
+    var loW = 18.5 * Math.pow(p.height / 100, 2);
+    var hiW = 23.9 * Math.pow(p.height / 100, 2);
+    var water = Math.round(p.weight * 30 / 50) * 50;
+    var waistCut = p.sex === 'f' ? 85 : 90;
+    var lastWaist = null;
+    recs().forEach(function (r) { if (r.waist != null) lastWaist = r.waist; });
+    var gap = v > 23.9 ? '超出上限约 ' + (p.weight - hiW).toFixed(1) + ' kg' : (v < 18.5 ? '低于下限约 ' + (loW - p.weight).toFixed(1) + ' kg' : '在正常区间内');
+    var cls = v >= 28 ? 'bad' : (v >= 24 || v < 18.5 ? 'hi' : 'ok');
+
+    var scr = [];
+    scr.push('血压：每年至少 1 次' + (p.age >= 40 ? '（已 ≥40 岁，建议每次体检都测）' : ''));
+    if (p.age >= 20) scr.push('血脂四项：' + (p.age >= 40 ? '每年 1 次' : '每 3–5 年 1 次'));
+    if (p.age >= 40 || p.dm) scr.push('空腹血糖或 HbA1c：每年 1 次');
+    if (p.age >= 45) scr.push('结直肠癌筛查：便潜血每年、肠镜每 5–10 年');
+    if (p.sex === 'f' && p.age >= 25) scr.push('宫颈癌筛查（HPV / TCT）：每 3–5 年');
+    if (p.sex === 'f' && p.age >= 40) scr.push('乳腺超声或钼靶：每 1–2 年');
+    if (p.age >= 65) scr.push('骨密度：女性 65 岁起、男性 70 岁起查 1 次');
+    if (p.dm) scr.push('眼底 + 尿微量白蛋白：每年');
+    if (p.ckd) scr.push('肾功能与尿检：每 3–6 个月');
+
+    return '<div class="ch-card">'
+      + '<h3>健康基线 <span class="ch-badge">由基础信息自动算出</span></h3>'
+      + '<div class="ch-target">以下全部用档案里的年龄、性别、身高、体重算出，改上面任一数字都会跟着变。</div>'
+      + '<div class="ch-out ' + cls + '" style="margin-top:0"><span class="big">BMI ' + v.toFixed(1) + '（' + bmiLabel(v) + '）</span>'
+      + '理想体重区间（BMI 18.5–23.9）：<b>' + loW.toFixed(1) + '–' + hiW.toFixed(1) + ' kg</b>，你当前 ' + p.weight + ' kg，' + gap + '。<br>'
+      + '腰围上限 ' + waistCut + ' cm' + (lastWaist != null ? '，最近一次记录 ' + f1(lastWaist) + ' cm' : '（尚无腰围记录）') + '。<br>'
+      + '每日饮水参考约 ' + water + ' ml（按 30 ml/kg 估）；食盐 &lt;5 g/天；每周中等强度运动 150 分钟 + 2 次抗阻训练；睡眠 7–9 小时。'
+      + '</div>'
+      + '<div class="ch-sub">按你的年龄性别，这些筛查值得排进日程</div>'
+      + '<ul class="ch-bullet">' + scr.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul>'
+      + '<div class="ch-note" style="font-size:11px;color:#98a0aa;line-height:1.7">'
+      + '说明：这是按公开成人标准算的参考区间，不是处方。筛查起始年龄各家指南略有差异（如血脂有"20 岁起每 5 年"和"40 岁起每年"两说），请以体检机构和医生意见为准。'
+      + '</div></div>';
+  }
+
   function bpCardHTML() {
     var t = bpTarget(P());
     var s7 = bpStats(7), s30 = bpStats(30);
@@ -546,6 +601,8 @@
     app.innerHTML = '<div class="ch-wrap">'
       + '<div class="ch-tip"><b>先看这句：</b>本板块做的是「自我记录 + 参考区间 + 复查提醒」，不做诊断、不给调药建议。血压计、血糖仪读数和化验单请以医院结果为准。</div>'
       + headHTML()
+      + backupBanner()
+      + baselineHTML()
       + bpCardHTML()
       + dmCardHTML()
       + calcHTML()
@@ -794,7 +851,10 @@
         S.records = S.records.filter(function (r) { return r.pid !== pid; });
         S.active = S.profiles[0].id; EDIT = null; afterSave('已删除成员');
       } else if (act === 'exportJson') {
+        S.lastExport = today();
+        save();
         download('慢病数据备份.json', JSON.stringify(S, null, 2), 'application/json');
+        render();
       } else if (act === 'exportCsv') {
         var rows = [['成员', '日期', '收缩压', '舒张压', '空腹血糖', '餐后2h', 'HbA1c', '体重', '腰围']];
         recs().forEach(function (r) {
