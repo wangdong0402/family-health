@@ -413,7 +413,7 @@ __CHRONIC_CSS__
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('news')" id="btn-news">每日资讯</button>
     <button class="tab-btn" onclick="switchTab('disease')" id="btn-disease">疾病查询</button>
-    <button class="tab-btn" onclick="switchTab('videos')" id="btn-videos">健康大视野</button>
+    <button class="tab-btn" onclick="switchTab('videos')" id="btn-videos">健康视野</button>
     <button class="tab-btn" onclick="switchTab('hospitals')" id="btn-hospitals">医院挂号</button>
     <button class="tab-btn" onclick="switchTab('chronic')" id="btn-chronic">慢病管理</button>
   </div>
