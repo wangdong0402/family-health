@@ -1,0 +1,269 @@
+/* 健康管理（药品台账 / 体检跟踪）
+   全部本地存储，不上传任何服务器。 */
+
+#health-app {
+  --hm-g: #14785e;
+  --hm-g2: #106d55;
+  --hm-ink: #15241d;
+  --hm-ink2: #5d6b66;
+  --hm-ink3: #8c9a95;
+  --hm-line: #e8edeb;
+  --hm-soft: #f6f9f8;
+  --hm-warn: #b8621b;
+  --hm-bad: #b03a2e;
+  font: 15px/1.6 -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: var(--hm-ink);
+  padding: 2px 0 10px;
+}
+#health-app * { box-sizing: border-box; }
+
+/* 二级切换 */
+.hm-subbar {
+  display: flex; gap: 8px; margin: 4px 0 14px; padding: 4px;
+  background: #fff; border: 1px solid var(--hm-line); border-radius: 12px;
+}
+.hm-sub {
+  flex: 1; border: none; background: transparent; border-radius: 9px;
+  padding: 9px 8px; font-size: 13.5px; color: var(--hm-ink2);
+  font-weight: 500; cursor: pointer; font-family: inherit;
+}
+.hm-sub.on { background: var(--hm-g); color: #fff; font-weight: 600; }
+
+/* 卡片 */
+.hm-card {
+  background: #fff; border: 1px solid var(--hm-line); border-radius: 16px;
+  padding: 16px; margin-bottom: 12px; box-shadow: 0 1px 3px rgba(18, 40, 32, .04);
+}
+.hm-card h3 {
+  margin: 0 0 12px; font-size: 16px; font-weight: 600; letter-spacing: -.2px;
+  display: flex; align-items: center; gap: 9px;
+}
+.hm-card h3::before {
+  content: ""; width: 3px; height: 15px; border-radius: 2px; background: var(--hm-g);
+}
+.hm-badge {
+  font-size: 11px; font-weight: 400; background: #eef6f2; color: var(--hm-g);
+  border-radius: 999px; padding: 3px 9px;
+}
+.hm-tip {
+  background: #f7fbf9; border: 1px solid #d9ece3; border-left: 3px solid var(--hm-g);
+  border-radius: 14px; padding: 12px 14px; font-size: 12.5px; line-height: 1.8;
+  color: var(--hm-ink2); margin-bottom: 12px;
+}
+.hm-tip b { color: var(--hm-ink); }
+.hm-tip ol { margin: 6px 0 0; padding-left: 18px; color: var(--hm-ink3); font-size: 11.5px; }
+
+/* KPI */
+.hm-kpis { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.hm-kpi {
+  flex: 1 1 100px; background: #fff; border: 1px solid var(--hm-line);
+  border-radius: 14px; padding: 12px 13px; box-shadow: 0 1px 3px rgba(18, 40, 32, .04);
+}
+.hm-kpi .k { font-size: 11px; color: var(--hm-ink3); letter-spacing: .3px; }
+.hm-kpi .v {
+  font-size: 24px; font-weight: 700; letter-spacing: -.6px; margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+.hm-kpi .v small { font-size: 11px; font-weight: 400; color: var(--hm-ink3); margin-left: 2px; }
+.hm-kpi.good .v { color: var(--hm-g); }
+.hm-kpi.warn .v { color: var(--hm-warn); }
+.hm-kpi.bad .v { color: var(--hm-bad); }
+
+/* 成员条 */
+.hm-member {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 12px;
+  font-size: 12.5px; color: var(--hm-ink2);
+}
+.hm-member select, .hm-member input {
+  font: inherit; font-size: 13px; border: 1px solid var(--hm-line); border-radius: 9px;
+  padding: 6px 8px; background: #fff; color: var(--hm-ink);
+}
+
+/* 按钮 */
+.hm-btn {
+  border: none; border-radius: 9px; padding: 9px 13px; font-size: 12.5px;
+  font-weight: 600; cursor: pointer; background: var(--hm-g); color: #fff; font-family: inherit;
+}
+.hm-btn.ghost { background: #f2f6f4; color: #41544c; }
+.hm-btn.line { background: #fff; border: 1px solid #dfe6e3; color: #41544c; }
+.hm-btn.tiny { padding: 5px 9px; font-size: 11.5px; border-radius: 8px; }
+.hm-btn.danger { background: #fff; border: 1px solid #e8cdc8; color: var(--hm-bad); }
+.hm-btn:active { filter: brightness(.96); }
+.hm-btn[disabled] { opacity: .45; cursor: not-allowed; }
+
+/* 药瓶列表 */
+.hm-med {
+  border: 1px solid #eef2f0; border-left: 3px solid transparent; border-radius: 12px;
+  padding: 12px 13px; margin-bottom: 9px; background: #fbfcfc;
+}
+.hm-med.warn { border-left-color: var(--hm-warn); background: #fffaf4; }
+.hm-med.bad { border-left-color: var(--hm-bad); background: #fff7f5; }
+.hm-med .top { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.hm-med .name { font-size: 14.5px; font-weight: 700; }
+.hm-med .spec { font-size: 12px; color: var(--hm-ink3); }
+.hm-med .st {
+  font-size: 11px; padding: 3px 8px; border-radius: 999px; font-weight: 600;
+  background: #eaf5f0; color: var(--hm-g);
+}
+.hm-med .st.warn { background: #fdf3e8; color: var(--hm-warn); }
+.hm-med .st.bad { background: #fbeeeb; color: var(--hm-bad); }
+.hm-med .meta { display: flex; flex-wrap: wrap; gap: 3px 14px; font-size: 12px; color: var(--hm-ink2); margin-top: 7px; line-height: 1.7; }
+.hm-med .meta span { white-space: nowrap; }
+.hm-med .meta b { color: var(--hm-ink); font-weight: 600; }
+.hm-med .acts { display: flex; gap: 6px; margin-top: 9px; flex-wrap: wrap; }
+
+/* 表单 */
+.hm-form { display: none; margin-top: 12px; padding-top: 14px; border-top: 1px dashed #eef2f0; }
+.hm-form.show { display: block; }
+.hm-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.hm-f { display: flex; flex-direction: column; gap: 5px; }
+.hm-f.full { grid-column: 1 / -1; }
+.hm-f > span { font-size: 11px; color: var(--hm-ink3); padding-left: 2px; }
+.hm-f input, .hm-f select, .hm-f textarea {
+  font: inherit; font-size: 14px; border: 1px solid #dfe6e3; border-radius: 10px;
+  padding: 9px 10px; background: #fff; color: var(--hm-ink); width: 100%; font-family: inherit;
+}
+.hm-f input:focus, .hm-f select:focus, .hm-f textarea:focus {
+  outline: none; border-color: var(--hm-g); box-shadow: 0 0 0 3px rgba(20, 120, 94, .12);
+}
+.hm-row { display: flex; gap: 8px; }
+.hm-hint { font-size: 11.5px; color: var(--hm-ink3); margin-top: 6px; line-height: 1.7; }
+.hm-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+
+/* 空态 */
+.hm-empty {
+  font-size: 12.5px; color: var(--hm-ink3); background: #f8faf9;
+  border: 1px dashed #e4eae7; border-radius: 12px; padding: 18px; text-align: center;
+}
+
+/* 筛选 chips */
+.hm-chips { display: flex; gap: 7px; flex-wrap: wrap; margin-bottom: 12px; }
+.hm-chip {
+  border: 1px solid #dfe6e3; border-radius: 999px; padding: 6px 12px; font-size: 12.5px;
+  background: #fff; color: var(--hm-ink2); cursor: pointer; font-family: inherit;
+}
+.hm-chip.on { background: #eaf5f0; border-color: #bfe0d2; color: var(--hm-g); font-weight: 600; }
+
+/* 报告列表 */
+.hm-rep {
+  border: 1px solid #eef2f0; border-radius: 12px; padding: 12px 13px; margin-bottom: 9px;
+  background: #fbfcfc;
+}
+.hm-rep .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hm-rep .d { font-size: 13.5px; font-weight: 700; }
+.hm-rep .h { font-size: 11.5px; color: var(--hm-ink3); }
+.hm-rep .meta { font-size: 12px; color: var(--hm-ink2); margin-top: 5px; }
+.hm-rep .acts { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+
+/* 核对卡片 */
+.hm-check { margin-top: 4px; }
+.hm-citem {
+  border: 1px solid #eef2f0; border-radius: 12px; padding: 9px 10px 10px;
+  margin-bottom: 8px; background: #fbfcfc;
+}
+.hm-citem .l1 { display: flex; align-items: center; gap: 8px; }
+.hm-citem .l1 .ck { width: 18px; height: 18px; flex: 0 0 auto; }
+.hm-citem .l1 .nmIn {
+  flex: 1; min-width: 0; font-size: 13.5px; font-weight: 600; border: 1px solid transparent;
+  background: transparent; padding: 4px 6px;
+}
+.hm-citem .l1 .nmIn:focus { background: #fff; border-color: var(--hm-g); }
+.hm-citem .l1 .vIn {
+  width: 86px; flex: 0 0 auto; text-align: right; font-size: 16px; font-weight: 700;
+  border: 1px solid #e4eae7; border-radius: 8px; padding: 5px 8px; background: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.hm-citem .l2 { display: flex; align-items: center; gap: 6px; margin-top: 7px; flex-wrap: nowrap; }
+.hm-citem .l2 .stdIn { flex: 1 1 96px; min-width: 84px; font-size: 12px; padding: 6px 6px; border-radius: 8px; }
+.hm-citem .l2 .uIn { width: 72px; flex: 0 0 auto; font-size: 12px; padding: 6px 6px; border-radius: 8px; }
+.hm-citem .l2 .rg { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.hm-citem .l2 .rg input { width: 46px; font-size: 12px; padding: 6px 4px; border-radius: 8px; text-align: right; }
+.hm-citem .l2 .rg em { font-style: normal; color: var(--hm-ink3); font-size: 12px; }
+.hm-citem input, .hm-citem select {
+  font-family: inherit; border: 1px solid #e4eae7; background: #fff; color: var(--hm-ink);
+}
+.hm-citem input:focus, .hm-citem select:focus {
+  outline: none; border-color: var(--hm-g); box-shadow: 0 0 0 3px rgba(20, 120, 94, .1);
+}
+
+/* 趋势 */
+.hm-trend-card { border: 1px solid #eef2f0; border-radius: 14px; padding: 13px; margin-bottom: 10px; background: #fff; }
+.hm-trend-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.hm-trend-head .n { font-size: 14px; font-weight: 700; }
+.hm-trend-head .u { font-size: 11px; color: var(--hm-ink3); font-weight: 400; margin-left: 4px; }
+.hm-trend-head .last { font-size: 18px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.4px; }
+.hm-trend-head .last.bad { color: var(--hm-bad); }
+.hm-trend-head .last.good { color: var(--hm-g); }
+.hm-trend-note { font-size: 11px; color: var(--hm-ink3); margin-top: 2px; }
+.hm-trend svg { display: block; width: 100%; height: auto; margin-top: 6px; }
+
+/* 扫码模态 */
+.hm-scan {
+  position: fixed; inset: 0; z-index: 12000; background: rgba(8, 20, 15, .82);
+  display: none; align-items: center; justify-content: center; padding: 20px;
+}
+.hm-scan.show { display: flex; }
+.hm-scan-box {
+  background: #fff; border-radius: 16px; padding: 14px; width: 100%; max-width: 420px; text-align: center;
+}
+.hm-scan-box video {
+  width: 100%; border-radius: 12px; background: #000; aspect-ratio: 4 / 3; object-fit: cover;
+}
+.hm-scan-box p { font-size: 12.5px; color: var(--hm-ink2); margin: 10px 0 0; line-height: 1.7; }
+
+/* 提示条 */
+.hm-toast {
+  position: fixed; left: 50%; bottom: 84px; transform: translateX(-50%) translateY(16px);
+  background: rgba(21, 36, 29, .92); color: #fff; font-size: 13px; padding: 9px 16px;
+  border-radius: 999px; opacity: 0; pointer-events: none; transition: all .25s ease; z-index: 13000;
+  max-width: 86vw; text-align: center;
+}
+.hm-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* 打印：只留趋势 */
+@media print {
+  #health-app .hm-card { box-shadow: none; border-color: #ddd; break-inside: avoid; }
+  .hm-subbar, .hm-actions, .hm-member, .hm-chips, .hm-btn, .hm-tip { display: none !important; }
+}
+
+/* 深色 */
+@media (prefers-color-scheme: dark) {
+  #health-app { --hm-ink: #e6ecea; --hm-ink2: #a9b6b1; --hm-ink3: #7f8d88; --hm-line: #2a3a34; }
+  #health-app .hm-card, #health-app .hm-kpi, #health-app .hm-subbar, #health-app .hm-trend-card { background: #16201d; border-color: #2a3a34; }
+  #health-app .hm-med, #health-app .hm-rep { background: #131c19; border-color: #24332d; }
+  #health-app .hm-med.warn { background: #241d13; }
+  #health-app .hm-med.bad { background: #241614; }
+  #health-app .hm-tip { background: #14201b; border-color: #24463a; }
+  #health-app .hm-empty { background: #131c19; border-color: #2a3a34; }
+  #health-app .hm-f input, #health-app .hm-f select, #health-app .hm-f textarea,
+  #health-app .hm-check input[type="text"], #health-app .hm-member select, #health-app .hm-member input {
+    background: #0f1815; border-color: #2a3a34; color: var(--hm-ink);
+  }
+  #health-app .hm-chip { background: #131c19; border-color: #2a3a34; }
+  #health-app .hm-chip.on { background: #1b3b30; border-color: #2c5c4a; }
+  #health-app .hm-btn.line, #health-app .hm-btn.danger { background: #131c19; border-color: #2a3a34; color: #cfdad6; }
+  #health-app .hm-btn.ghost { background: #1a2521; color: #cfdad6; }
+  #health-app .hm-scan-box { background: #16201d; }
+  #health-app .hm-citem { background: #131c19; border-color: #24332d; }
+  #health-app .hm-citem input, #health-app .hm-citem select { background: #0f1815; border-color: #2a3a34; color: var(--hm-ink); }
+  #health-app .hm-citem .l1 .nmIn { background: transparent; }
+}
+
+/* 自定义文件选择 */
+.hm-file {
+  display: flex; align-items: center; gap: 10px; border: 1px dashed #cfded8;
+  border-radius: 10px; padding: 10px 12px; background: #fbfcfc; cursor: pointer;
+}
+.hm-file-btn {
+  background: #fff; border: 1px solid #dfe6e3; border-radius: 8px;
+  padding: 7px 11px; font-size: 12.5px; font-weight: 600; color: #41544c; white-space: nowrap;
+}
+.hm-file-name { font-size: 12px; color: var(--hm-ink3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (prefers-color-scheme: dark) {
+  #health-app .hm-file { background: #131c19; border-color: #2a3a34; }
+  #health-app .hm-file-btn { background: #1a2521; border-color: #2a3a34; color: #cfdad6; }
+}
+
+#health-app input[type="checkbox"] { accent-color: #14785e; }
+
+.hm-row .hm-btn { flex: 0 0 auto; white-space: nowrap; }
