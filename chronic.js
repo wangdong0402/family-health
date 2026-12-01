@@ -23,6 +23,7 @@
   var S = null;
   var EDIT = null; // {id, kind:'bp'|'glu'} 正在修改的记录
   var SHOWALL = false;
+  var CH_VER = 'v2.3';
 
   function load() {
     try {
@@ -611,7 +612,7 @@
       + bpCardHTML()
       + dmCardHTML()
       + calcHTML()
-      + '<div class="ch-foot">数据只存在你这台设备的浏览器里（localStorage），不上传任何服务器。'
+      + '<div class="ch-foot"><span id="chVer">慢病管理模块 ' + CH_VER + '</span>（用于核对是否加载到最新版）<br>数据只存在你这台设备的浏览器里（localStorage），不上传任何服务器。'
       + '<br>换设备或清缓存前，请用下方按钮导出备份。</div>'
       + '<div class="ch-row" style="justify-content:center;margin-bottom:22px">'
       + '<button class="ch-del" data-act="exportJson">导出全部数据（JSON）</button>'
@@ -905,6 +906,7 @@
     if (!app) return;
     load();
     render();
+    console.log('[chronic] ' + CH_VER + ' loaded, waist inputs:', document.querySelectorAll('[data-f="waist"]').length);
     bind();
   }
 
