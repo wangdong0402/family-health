@@ -10,7 +10,8 @@
 4. <main> 里插入 tab-health 容器
 5. switchTab 里插入隐藏/取消选中两行
 6. </script> 后插入 <script>__HEALTH_JS__</script>
-7. 末尾 replace 链插入两项
+7. 构建时把 assets/pdfjs 复制进 dist
+8. 末尾 replace 链插入两项
 幂等：已经打过补丁的会跳过；执行前自动备份 generate.py -> generate.py.bak
 """
 import os
@@ -112,7 +113,21 @@ patch(
     "<script>__CHRONIC_JS__</script>\n<script>__HEALTH_JS__</script>\n",
 )
 
-# 7. replace 链
+# 7. pdfjs 复制进 dist（体检报告上传要用）
+patch(
+    "构建时把 assets/pdfjs 复制进 dist",
+    "                shutil.copy(os.path.join(_qr_src, _f), os.path.join(_qr_dst, _f))\n",
+    "                shutil.copy(os.path.join(_qr_src, _f), os.path.join(_qr_dst, _f))\n\n"
+    "    # PDF 解析引擎：assets/pdfjs/ 整目录复制进 dist，否则 gh-pages 上没有这个文件\n"
+    "    _pdf_src = os.path.join(\"assets\", \"pdfjs\")\n"
+    "    if os.path.isdir(_pdf_src):\n"
+    "        _pdf_dst = os.path.join(\"dist\", \"assets\", \"pdfjs\")\n"
+    "        os.makedirs(_pdf_dst, exist_ok=True)\n"
+    "        for _f in os.listdir(_pdf_src):\n"
+    "            shutil.copy(os.path.join(_pdf_src, _f), os.path.join(_pdf_dst, _f))\n",
+)
+
+# 8. replace 链
 patch(
     "replace 链补两项",
     '                    .replace("__CHRONIC_JS__", chronic_js))',
@@ -122,7 +137,7 @@ patch(
 )
 
 open(GEN, "w", encoding="utf-8").write(src)
-print("\n共完成 %d 处改动，已写入 %s" % (ok, GEN))
+print("\n共完成 %d / 9 处改动，已写入 %s" % (ok, GEN))
 print("下一步： python3 generate.py   然后确认 dist/index.html 里出现了「健康管理」")
-if ok < 7:
-    print("\n注意：有 %d 处没找到锚点，请把上面 [跳过] 的说明发给我，我给你手工改法。" % (7 - ok))
+if ok < 9:
+    print("\n注意：有 %d 处没找到锚点，请把上面 [跳过] 的说明发给我，我给你手工改法。" % (9 - ok))

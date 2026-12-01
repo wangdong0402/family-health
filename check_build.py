@@ -33,6 +33,12 @@ if os.path.exists("dist/index.html"):
     chk("健康管理模块 v" in d or "hm-card" in d, "dist/index.html 内有健康管理代码")
     m = re.search(r"var V = 'v(\d+[^']*)';", d)
     chk(bool(m), "dist 里内联的 health.js 版本号：" + (m.group(1) if m else "未找到"))
+
+    # ---- 发布链检查（v1.1 追加）----
+    chk('id="tab-health"' in d, "dist 里真的有 tab-health 容器")
+    chk("switchTab('health')" in d, "dist 导航里有健康管理入口")
+    chk(os.path.exists(os.path.join("dist", "assets", "pdfjs", "pdf.min.js")),
+        "dist/assets/pdfjs 已复制（gh-pages 上才有 PDF 解析）")
 else:
     bad.append("没有 dist/index.html，先跑 python3 generate.py")
 
