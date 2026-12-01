@@ -202,6 +202,8 @@ def main():
     hospital_css = _read_asset("hospital.css")
     chronic_css = _read_asset("chronic.css")
     chronic_js = _read_asset("chronic.js")
+    health_css = _read_asset("health.css")
+    health_js = _read_asset("health.js")
     hosp_data = load_hospitals()
     hospitals_html = build_hospitals(hosp_data)
     hosp_upd = (hosp_data.get("updated") or "").strip()
@@ -222,6 +224,14 @@ def main():
         for _f in os.listdir(_qr_src):
             if _f.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
                 shutil.copy(os.path.join(_qr_src, _f), os.path.join(_qr_dst, _f))
+
+    # PDF 解析引擎：assets/pdfjs/ 整目录复制进 dist，否则 gh-pages 上没有这个文件
+    _pdf_src = os.path.join("assets", "pdfjs")
+    if os.path.isdir(_pdf_src):
+        _pdf_dst = os.path.join("dist", "assets", "pdfjs")
+        os.makedirs(_pdf_dst, exist_ok=True)
+        for _f in os.listdir(_pdf_src):
+            shutil.copy(os.path.join(_pdf_src, _f), os.path.join(_pdf_dst, _f))
 
     html_doc = f'''<!doctype html>
 <html lang="zh-CN">
@@ -399,6 +409,7 @@ h2 a:hover {{ text-decoration: underline; }}
 __TRIAGE_CSS__
 __HOSPITAL_CSS__
 __CHRONIC_CSS__
+__HEALTH_CSS__
 .dl-bar i {{ display: block; height: 100%; width: 0;
   background: linear-gradient(90deg,#10b981,#34d399); transition: width .25s ease; }}
 </style>
@@ -416,6 +427,7 @@ __CHRONIC_CSS__
     <button class="tab-btn" onclick="switchTab('videos')" id="btn-videos">健康视野</button>
     <button class="tab-btn" onclick="switchTab('hospitals')" id="btn-hospitals">医院挂号</button>
     <button class="tab-btn" onclick="switchTab('chronic')" id="btn-chronic">慢病管理</button>
+    <button class="tab-btn" onclick="switchTab('health')" id="btn-health">健康管理</button>
   </div>
 </header>
 <main>
@@ -490,6 +502,10 @@ __CHRONIC_CSS__
 
   <div id="tab-chronic" style="display: none;">
     <div id="chronic-app"></div>
+  </div>
+
+  <div id="tab-health" style="display: none;">
+    <div id="health-app"></div>
   </div>
 
   <div class="tab-content" id="tab-videos" style="display: none;">
@@ -695,11 +711,13 @@ function switchTab(tab) {{
   document.getElementById('tab-videos').style.display = 'none';
   document.getElementById('tab-hospitals').style.display = 'none';
   document.getElementById('tab-chronic').style.display = 'none';
+  var hTab = document.getElementById('tab-health'); if (hTab) hTab.style.display = 'none';
   document.getElementById('btn-news').classList.remove('active');
   document.getElementById('btn-disease').classList.remove('active');
   document.getElementById('btn-videos').classList.remove('active');
   document.getElementById('btn-hospitals').classList.remove('active');
   document.getElementById('btn-chronic').classList.remove('active');
+  var hBtn = document.getElementById('btn-health'); if (hBtn) hBtn.classList.remove('active');
   document.getElementById('tab-' + tab).style.display = 'block';
   document.getElementById('btn-' + tab).classList.add('active');
   localStorage.setItem('lastActiveTab', tab);
@@ -964,6 +982,7 @@ window.onload = function(){{
 </script>
 <script>__TRIAGE_JS__</script>
 <script>__CHRONIC_JS__</script>
+<script>__HEALTH_JS__</script>
 </body>
 </html>'''
 
@@ -971,7 +990,9 @@ window.onload = function(){{
                     .replace("__TRIAGE_JS__", triage_js)
                     .replace("__HOSPITAL_CSS__", hospital_css)
                     .replace("__CHRONIC_CSS__", chronic_css)
-                    .replace("__CHRONIC_JS__", chronic_js))
+                    .replace("__CHRONIC_JS__", chronic_js)
+                    .replace("__HEALTH_CSS__", health_css)
+                    .replace("__HEALTH_JS__", health_js))
 
     with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         f.write(html_doc)
