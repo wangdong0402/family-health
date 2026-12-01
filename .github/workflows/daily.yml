@@ -41,6 +41,20 @@ jobs:
       - name: 构建健康讲座视频索引
         run: python build_videos.py
 
+      - name: 接入健康管理补丁（幂等，已打过的会自动跳过）
+        run: |
+          if [ -f apply_health_patch.py ]; then
+            python apply_health_patch.py
+          else
+            echo "::warning::仓库里没有 apply_health_patch.py，跳过"
+          fi
+          if grep -q "__HEALTH_JS__" generate.py; then
+            echo "补丁确认：generate.py 已含健康管理"
+          else
+            echo "::error::健康管理补丁没生效，请检查 apply_health_patch.py 日志"
+            exit 1
+          fi
+
       - name: 生成网页
         run: python generate.py
 
