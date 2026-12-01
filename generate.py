@@ -125,13 +125,10 @@ def build_hospitals(data):
         return '<div class="empty">还没有医院数据，请把 data/hospitals.json 放进来。</div>'
 
     parts = []
-    _upd = (data or {}).get("updated", "")
-    _notice = (data or {}).get("notice", "")
-    if _notice:
-        parts.append('<div class="hosp-notice">信息核对：' + html.escape(_upd) + '　' + html.escape(_notice) + '</div>')
     for c in cities:
         city = html.escape(c.get("city", ""))
-        parts.append('<div class="hosp-section-title" data-city-title="' + city + '">' + city + '</div>')
+        parts.append('<div class="hosp-section-title" data-city-title="' + city + '">' + city
+                     + '<span class="hosp-cnt">' + str(len(c.get("items", []))) + ' 家</span></div>')
         for it in c.get("items", []):
             name = html.escape(it.get("name", ""))
             level = html.escape(it.get("level", ""))
@@ -207,6 +204,7 @@ def main():
     chronic_js = _read_asset("chronic.js")
     hosp_data = load_hospitals()
     hospitals_html = build_hospitals(hosp_data)
+    hosp_upd = (hosp_data.get("updated") or "").strip()
 
     os.makedirs("dist", exist_ok=True)
 
@@ -415,7 +413,7 @@ __CHRONIC_CSS__
   <div class="tabs">
     <button class="tab-btn active" onclick="switchTab('news')" id="btn-news">每日资讯</button>
     <button class="tab-btn" onclick="switchTab('disease')" id="btn-disease">疾病查询</button>
-    <button class="tab-btn" onclick="switchTab('videos')" id="btn-videos">健康视野</button>
+    <button class="tab-btn" onclick="switchTab('videos')" id="btn-videos">健康大视野</button>
     <button class="tab-btn" onclick="switchTab('hospitals')" id="btn-hospitals">医院挂号</button>
     <button class="tab-btn" onclick="switchTab('chronic')" id="btn-chronic">慢病管理</button>
   </div>
@@ -465,13 +463,21 @@ __CHRONIC_CSS__
   
   <div id="tab-hospitals" style="display: none;">
     <div class="hosp-tip">
-      <b>这里只是「入口导航」，不是挂号系统。</b><br>
-      号源、实名认证、缴费全部由各医院自己的公众号 / 小程序 / 官网提供，本站不保存任何就诊人信息。<br>
-      微信小程序无法从网页直接跳转，所以「微信预约」按钮的作用是<b>复制公众号名称</b>，你去微信搜索关注后按卡片里写的路径点进去。
+      <div class="hosp-tip-head"><span class="hosp-tip-ico">i</span><b>这里只是「入口导航」，不是挂号系统</b></div>
+      <ul class="hosp-tip-list">
+        <li><b>不代挂号</b>：号源、实名认证、缴费都在医院自己的公众号 / 小程序 / 官网完成，本站不保存任何就诊人信息。</li>
+        <li><b>「微信预约」= 复制公众号名</b>：微信小程序不能从网页直接跳转，点按钮复制名称，到微信搜索关注后按卡片里写的路径点进去。</li>
+        <li><b>电话和号源会变</b>：本页信息核对于 {hosp_upd}，打电话或出发前建议再确认一次，以医院官方公示为准。</li>
+      </ul>
+      <div class="hosp-tip-foot">急救：南宁 120　·　凯里 120 / 8120120　·　发热、胸痛、意识改变请直接走急诊，不要等号</div>
     </div>
     <div class="hosp-unify">
-      <div><b>统一入口</b>：南宁可用 <b>0771-12580（按 6）</b> 广西统一电话预约；贵阳、凯里可用 <a href="https://www.guizhou12320.org.cn/yygh/yyghindex.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><b>健康贵州 12320 网页版</b></a>（电脑/手机浏览器直接打开）或同名公众号，贵阳另有「数智贵阳」小程序医保移动支付入口（40 家医院入驻）。</div>
-      <div id="hospNotice" class="hosp-notice"></div>
+      <div class="hosp-unify-title">统一入口，省得一个个找</div>
+      <div class="hosp-unify-row">
+        <div class="hosp-unify-item"><span class="lbl">南宁</span><a href="tel:077112580"><b>0771-12580</b></a><span class="sub">拨通按 6</span></div>
+        <div class="hosp-unify-item"><span class="lbl">贵阳 / 凯里</span><a href="https://www.guizhou12320.org.cn/yygh/yyghindex.html" target="_blank" rel="noopener noreferrer" referrerpolicy="no-referrer"><b>健康贵州 12320</b></a><span class="sub">网页或同名公众号</span></div>
+      </div>
+      <div class="hosp-unify-note">贵阳另有「数智贵阳」小程序，40 家医院支持医保移动支付。</div>
     </div>
     <div class="hosp-citybar">
       <button class="hosp-city active" onclick="filterHospCity('all', this)">全部</button>
