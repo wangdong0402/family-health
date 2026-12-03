@@ -267,3 +267,101 @@
 #health-app input[type="checkbox"] { accent-color: #14785e; }
 
 .hm-row .hm-btn { flex: 0 0 auto; white-space: nowrap; }
+
+/* ================= 药品台账 v2 ================= */
+#health-app .hm-head { padding: 0 2px 12px; }
+#health-app .hm-head h2 {
+  margin: 0; font-size: 20px; font-weight: 700; letter-spacing: -.4px; color: var(--hm-ink);
+}
+#health-app .hm-head p {
+  margin: 5px 0 0; font-size: 12.5px; line-height: 1.65; color: var(--hm-ink2);
+}
+
+/* 四格 KPI */
+#health-app .hm-kpis.four { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+#health-app .hm-kpis.four .hm-kpi { padding: 10px 4px; text-align: center; border-radius: 14px; }
+#health-app .hm-kpis.four .hm-kpi .k { font-size: 10.5px; letter-spacing: 0; white-space: nowrap; }
+#health-app .hm-kpis.four .hm-kpi .v { font-size: 21px; margin-top: 1px; }
+#health-app .hm-kpi.low .v { color: #2f6fb0; }
+
+/* 成员 / 分类筛选 */
+#health-app .hm-fline { display: flex; gap: 8px; margin: 0 0 12px; flex-wrap: wrap; }
+#health-app .hm-fline select {
+  flex: 1 1 0; min-width: 0; font: inherit; font-size: 12.5px; color: var(--hm-ink2);
+  border: 1px solid var(--hm-line); background: #fff; border-radius: 10px; padding: 7px 8px;
+}
+
+/* 药品卡片 */
+#health-app .hm-med { background: #fff; border-radius: 16px; padding: 14px; margin-bottom: 10px; position: relative; box-shadow: 0 1px 3px rgba(18, 40, 32, .04); }
+#health-app .hm-med .med-top { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+#health-app .hm-med .med-name { font-size: 15.5px; font-weight: 700; line-height: 1.35; }
+#health-app .hm-med .med-spec { font-size: 12px; color: var(--hm-ink3); margin-top: 2px; }
+#health-app .hm-med .med-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+#health-app .hm-med .med-foot .qty { font-size: 12.5px; color: var(--hm-ink2); white-space: nowrap; }
+#health-app .hm-med .med-foot .qty b { font-size: 15px; color: var(--hm-ink); font-variant-numeric: tabular-nums; }
+#health-app .hm-med .med-foot .acts { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+#health-app .hm-med .med-foot .acts .hm-btn.tiny { padding: 5px 9px; min-width: 30px; }
+#health-app .hm-med .st { flex: 0 0 auto; white-space: nowrap; font-size: 11.5px; }
+#health-app .hm-med .st-wrap { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: 0 0 auto; }
+#health-app .hm-med .st.low { background: #eaf1fa; color: #2f6fb0; }
+#health-app .hm-med.low { border-left-color: #2f6fb0; background: #f7fafd; }
+#health-app .hm-med .meta { gap: 3px 12px; }
+
+/* 语音提示条 */
+#health-app .hm-voice {
+  background: #eef6f2; border-left: 3px solid var(--hm-g); border-radius: 12px;
+  padding: 10px 12px; font-size: 12.5px; line-height: 1.7; color: #0e5c47; margin-bottom: 12px;
+}
+#health-app .hm-voice b { color: #0b4a39; }
+
+/* 常用药模板 */
+#health-app .hm-tpl { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+#health-app .hm-tpl .hm-chip { font-size: 12px; padding: 6px 11px; }
+
+/* 表单分组 */
+#health-app .hm-group {
+  background: #fbfcfc; border: 1px solid var(--hm-line); border-radius: 14px;
+  padding: 13px; margin-bottom: 12px;
+}
+#health-app .hm-group h4 {
+  margin: 0 0 11px; font-size: 12.5px; font-weight: 600; color: var(--hm-ink2);
+  display: flex; align-items: center; gap: 7px;
+}
+#health-app .hm-group h4::before {
+  content: ""; width: 3px; height: 12px; border-radius: 2px; background: var(--hm-g);
+}
+#health-app .hm-group .hm-f { margin-bottom: 10px; }
+#health-app .hm-group .hm-f:last-child { margin-bottom: 0; }
+#health-app .hm-group .hm-grid { gap: 10px; }
+#health-app .hm-group .hm-f > span { font-size: 11.5px; color: var(--hm-ink2); }
+
+/* 计算条 */
+#health-app .hm-calc {
+  background: #f2f6f4; border-radius: 10px; padding: 9px 11px;
+  font-size: 11.5px; line-height: 1.7; color: var(--hm-ink2); margin-top: 8px;
+}
+#health-app .hm-calc b { color: var(--hm-ink); }
+
+/* 扫码手填兜底 */
+#health-app + .hm-scan .hm-scan-manual,
+.hm-scan .hm-scan-manual {
+  display: flex; gap: 8px; margin-top: 10px;
+}
+.hm-scan .hm-scan-manual input {
+  flex: 1; min-width: 0; font: inherit; font-size: 14px; padding: 9px 10px;
+  border: 1px solid #dfe6e3; border-radius: 10px; background: #fff;
+}
+.hm-scan .hm-scan-manual .hm-btn { flex: 0 0 auto; }
+
+@media (prefers-color-scheme: dark) {
+  #health-app .hm-med { background: #16201d; border-color: #24332d; }
+  #health-app .hm-med.warn { background: #241d13; }
+  #health-app .hm-med.bad { background: #241614; }
+  #health-app .hm-med.low { background: #141c26; }
+  #health-app .hm-group { background: #131c19; border-color: #24332d; }
+  #health-app .hm-voice { background: #14201b; border-color: #24463a; color: #9fd6c3; }
+  #health-app .hm-voice b { color: #c8ecdf; }
+  #health-app .hm-calc { background: #131c19; }
+  #health-app .hm-fline select { background: #131c19; border-color: #2a3a34; color: #cfdad6; }
+  #health-app .hm-med .med-foot .qty b { color: var(--hm-ink); }
+}

@@ -1,19 +1,35 @@
-/* 健康管理（v1.0）
-   药品台账：扫码记药名（本地条码记忆库）+ 手填有效期/开封日期 + 临期过期标注
+/* 健康管理（v2.0）
+   药品台账：药名+有效期必填、常用药模板、语音输入提示、成员/分类、余量流水、临期/过期/余量不足标注
    体检跟踪：上传 PDF / 粘贴文本 → 解析 → 人工核对 → 14 项核心指标趋势
    全部本地存储，不上传任何服务器；不做诊断、不给用药建议。 */
 (function () {
   'use strict';
 
-  var V = 'v1.0';
+  var V = 'v2.0';
   var KEY = 'fh-health-v1';
   var CHRONIC_KEY = 'fh-chronic-v1';
 
   var S = { members: [], active: '', meds: [], reports: [], barcodes: {} };
   var SUB = 'med';
-  var FILTER = 'all';
+  var FILTER = 'all';       // all | warn | bad | low
+  var FMEM = '';            // 成员筛选（用药人名字，空=全部）
+  var FCAT = '';            // 分类筛选（空=全部）
   var EDIT = null;          // 正在编辑的药品 id
   var PEND = null;          // 待核对的体检解析结果
+  var NEWDEFAULT = null;    // 「保存并继续录」时保留的默认值
+
+  var CATS = ['内服', '外用', '慢病', '应急', '其他'];
+  var UNITS = ['片', '粒', '支', '瓶', '盒', '袋', '滴'];
+  var TPLS = [
+    { n: '布洛芬混悬液', s: '100ml · 混悬液', c: '内服' },
+    { n: '维生素 C', s: '100 片 / 瓶', c: '内服' },
+    { n: '创可贴', s: '20 片 / 盒', c: '外用' },
+    { n: '碘伏', s: '100ml', c: '外用' },
+    { n: '感冒药', s: '复方制剂', c: '内服' },
+    { n: '肠胃药', s: '蒙脱石散 3g', c: '内服' },
+    { n: '眼药水', s: '5ml', c: '外用' },
+    { n: '止泻药', s: '口服补液盐', c: '内服' }
+  ];
   var PDFJ_BASE = (typeof window !== 'undefined' && window.HEALTH_PDFJS_BASE) || 'assets/pdfjs/';
   var pdfLoading = null;
 
@@ -73,7 +89,11 @@
         members: S.members, active: S.active, meds: S.meds,
         reports: S.reports, barcodes: S.barcodes, savedAt: new Date().toISOString()
       }));
-    } catch (e) { toast('保存失败：存储空间可能已满'); }
+      return true;
+    } catch (e) {
+      alert('保存失败：浏览器本地存储写满了（大约 5MB）。\n\n先点「导出 CSV」把药品台账备份出去，再删掉一些旧的体检报告/药品记录，就能继续保存。');
+      return false;
+    }
   }
   function syncMembersFromChronic() {
     var has = false;
@@ -353,13 +373,32 @@
     if (opened && (!up || opened < up)) end = opened;
     return { up: up, opened: opened, end: end };
   }
+  // 余量统一成数字；老数据只有文本（如「半盒」）时返回 null，列表按文字显示
+  function medQtyNum(m) {
+    if (typeof m.qtyNum === 'number' && !isNaN(m.qtyNum)) return m.qtyNum;
+    if (m.qty == null || m.qty === '') return null;
+    var s = String(m.qty).trim();
+    if (!/^[0-9]+(\.[0-9]+)?$/.test(s)) return null;
+    return parseFloat(s);
+  }
+  // 余量是否低于阈值（独立判断，不受「临期/过期」优先级影响）
+  function medLow(m) {
+    var qn = medQtyNum(m), low = +(m.lowQty || 0);
+    return qn != null && low > 0 && qn <= low;
+  }
   function medState(m) {
     var e = medExpiry(m);
-    if (!e.end) return { level: '', text: '未填有效期', left: null };
+    var lowFlag = medLow(m);
+    if (!e.end) {
+      if (lowFlag) return { level: 'low', text: '余量不足', left: null, end: '' };
+      return { level: '', text: '未填有效期', left: null, end: '' };
+    }
     var left = daysBetween(today(), e.end);
     if (left < 0) return { level: 'bad', text: '已过期 ' + (-left) + ' 天', left: left, end: e.end };
+    if (left === 0) return { level: 'warn', text: '今天到期', left: 0, end: e.end };
     if (left <= 30) return { level: 'warn', text: '还有 ' + left + ' 天到期', left: left, end: e.end };
-    return { level: '', text: '还有 ' + left + ' 天', left: left, end: e.end };
+    if (lowFlag) return { level: 'low', text: '余量不足', left: left, end: e.end };
+    return { level: '', text: '有效期至 ' + e.end.slice(0, 7), left: left, end: e.end };
   }
   function sortedMeds() {
     return S.meds.slice().sort(function (a, b) {
@@ -367,40 +406,63 @@
       return ea < eb ? -1 : ea > eb ? 1 : 0;
     });
   }
+  function medPass(m) {
+    var st = medState(m);
+    if (FILTER === 'warn' && st.level !== 'warn') return false;
+    if (FILTER === 'bad' && st.level !== 'bad') return false;
+    if (FILTER === 'low' && !medLow(m)) return false;
+    if (FMEM && (m.member || '') !== FMEM) return false;
+    if (FCAT && (m.category || '') !== FCAT) return false;
+    return true;
+  }
   function medListHTML() {
-    var list = sortedMeds().filter(function (m) {
-      var st = medState(m);
-      if (FILTER === 'warn') return st.level === 'warn';
-      if (FILTER === 'bad') return st.level === 'bad';
-      return true;
-    });
+    var list = sortedMeds().filter(medPass);
     if (!S.meds.length) {
-      return '<div class="hm-empty">还没有药。点下面「+ 添加药品」，扫一下药盒条码就能带出上次记的药名。</div>';
+      return '<div class="hm-empty">还没有药。点上面「＋ 添加药品」，先记最常用的那几盒：药名 + 有效期就够。</div>';
     }
-    if (!list.length) return '<div class="hm-empty">这个筛选下没有药品。</div>';
+    if (!list.length) return '<div class="hm-empty">这个筛选条件下没有药品。点「全部」看回全部。</div>';
     return list.map(function (m) {
-      var st = medState(m), e = medExpiry(m);
+      var st = medState(m), e = medExpiry(m), qn = medQtyNum(m);
       var meta = [];
-      var byOpen = e.up && e.opened && e.opened < e.up;
-      meta.push('有效期至 <b>' + (m.exp ? m.exp : '未填') + '</b>'
-        + (byOpen ? '（按开封算 <b>' + e.end + '</b>）' : ''));
-      if (m.openDate) meta.push('开封 <b>' + m.openDate + '</b>' + (m.openDays ? '，开封后可放 ' + m.openDays + ' 天' : ''));
-      if (m.qty) meta.push('余量 ' + esc(m.qty));
-      if (m.place) meta.push('存放 ' + esc(m.place));
-      if (m.note) meta.push('备注 ' + esc(m.note));
+      if (m.member) meta.push('用药人：<b>' + esc(m.member) + '</b>');
+      if (m.category) meta.push('分类：<b>' + esc(m.category) + '</b>');
+      if (m.place) meta.push('位置：<b>' + esc(m.place) + '</b>');
+      if (m.openDate && e.opened) meta.push('开封 <b>' + m.openDate + '</b>，按 <b>' + e.opened + '</b> 算');
+      if (m.batchNo) meta.push('批号 ' + esc(m.batchNo));
+      if (m.note) meta.push(esc(m.note));
+      var qtyTxt = qn != null
+        ? '<b>' + fmt(qn) + '</b> ' + esc(m.unit || '')
+        : (m.qty ? esc(m.qty) : '<span style="color:#a8b4af">未填</span>');
       return '<div class="hm-med ' + st.level + '">'
-        + '<div class="top"><span class="name">' + esc(m.name) + '</span>'
-        + (m.spec ? '<span class="spec">' + esc(m.spec) + '</span>' : '')
-        + '<span class="st ' + st.level + '">' + st.text + '</span></div>'
-        + '<div class="meta">' + meta.concat(m.barcode ? ['条码 ' + esc(m.barcode)] : []).map(function (x) {
-          return '<span>' + x + '</span>';
-        }).join('') + '</div>'
+        + '<div class="med-top"><div>'
+        + '<div class="med-name">' + esc(m.name) + '</div>'
+        + (m.spec ? '<div class="med-spec">' + esc(m.spec) + '</div>' : '')
+        + '</div><div class="st-wrap"><div class="st ' + st.level + '">' + st.text + '</div>'
+        + (medLow(m) && st.level !== 'low' ? '<div class="st low">余量不足</div>' : '')
+        + '</div></div>'
+        + (meta.length ? '<div class="meta">' + meta.map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' : '')
+        + '<div class="med-foot"><div class="qty">余量 ' + qtyTxt + '</div>'
         + '<div class="acts">'
+        + '<button class="hm-btn line tiny" data-med-minus="' + m.id + '" title="取用 1 个单位">−</button>'
+        + '<button class="hm-btn line tiny" data-med-plus="' + m.id + '" title="补货 1 个单位">＋</button>'
         + '<button class="hm-btn line tiny" data-med-edit="' + m.id + '">改</button>'
-        + '<button class="hm-btn line tiny" data-med-open="' + m.id + '">记录开封</button>'
-        + '<button class="hm-btn danger tiny" data-med-del="' + m.id + '">删除</button>'
-        + '</div></div>';
+        + '<button class="hm-btn line tiny" data-med-log="' + m.id + '">流水</button>'
+        + '<button class="hm-btn danger tiny" data-med-del="' + m.id + '">删</button>'
+        + '</div></div></div>';
     }).join('');
+  }
+  function addLog(m, delta, note) {
+    m.logs = m.logs || [];
+    m.logs.unshift({ t: new Date().toISOString().slice(0, 16).replace('T', ' '), d: delta, note: note || '' });
+    if (m.logs.length > 80) m.logs.length = 80;
+  }
+  function showLog(m) {
+    var logs = m.logs || [];
+    if (!logs.length) { alert('「' + m.name + '」还没有取用/补货记录。\n\n在卡片上点「−」记一次取用，点「＋」记一次补货。'); return; }
+    var txt = logs.map(function (x) {
+      return x.t + '　' + (x.d > 0 ? '＋' + x.d : '−' + (-x.d)) + (x.note ? '　' + x.note : '');
+    }).join('\n');
+    alert('「' + m.name + '」变动记录（最近 ' + logs.length + ' 条）\n\n' + txt);
   }
 
   /* ---------------- 体检报告 ---------------- */
@@ -534,32 +596,55 @@
       + '</div>';
 
     if (SUB === 'med') {
-      var warn = 0, bad = 0;
-      S.meds.forEach(function (m) { var st = medState(m); if (st.level === 'warn') warn++; if (st.level === 'bad') bad++; });
-      html += '<div class="hm-tip"><b>这一页只做「家里有什么药、什么时候到期」。</b>'
-        + '扫码只用来带出药名（同一个条码记过一次，下次自动认），有效期请对着药盒手填；'
-        + '<b>开封后的有效期</b>（眼药水 4 周、糖浆 1 个月、胰岛素 28 天这类）比包装上的日期更早，填了开封日期会自动取更早的那个。'
-        + '<ol><li>不做提醒推送，打开这一页就能看到哪些临期、哪些过期。</li>'
-        + '<li>不做用药建议、不判断能不能一起吃，这些问医生或药师。</li></ol></div>';
+      var cnt = { warn: 0, bad: 0, low: 0 };
+      var memNames = [];
+      S.meds.forEach(function (m) {
+        var st = medState(m);
+        if (st.level === 'warn') cnt.warn++;
+        if (st.level === 'bad') cnt.bad++;
+        if (medLow(m)) cnt.low++;
+        if (m.member && memNames.indexOf(m.member) < 0) memNames.push(m.member);
+      });
+      S.members.forEach(function (mm) { if (memNames.indexOf(mm.name) < 0) memNames.push(mm.name); });
 
-      html += '<div class="hm-kpis">'
-        + '<div class="hm-kpi"><div class="k">药箱药品</div><div class="v">' + S.meds.length + '<small>种</small></div></div>'
-        + '<div class="hm-kpi ' + (warn ? 'warn' : 'good') + '"><div class="k">30 天内到期</div><div class="v">' + warn + '<small>种</small></div></div>'
-        + '<div class="hm-kpi ' + (bad ? 'bad' : 'good') + '"><div class="k">已过期</div><div class="v">' + bad + '<small>种</small></div></div>'
+      html += '<div class="hm-head"><h2>药品台账</h2>'
+        + '<p>只记录家里有什么药、谁在用、放哪、还剩多少、什么时候到期。不做用药建议。</p></div>';
+
+      html += '<div class="hm-kpis four">'
+        + '<div class="hm-kpi"><div class="k">药品总数</div><div class="v">' + S.meds.length + '</div></div>'
+        + '<div class="hm-kpi ' + (cnt.warn ? 'warn' : 'good') + '"><div class="k">30天内到期</div><div class="v">' + cnt.warn + '</div></div>'
+        + '<div class="hm-kpi ' + (cnt.bad ? 'bad' : 'good') + '"><div class="k">已过期</div><div class="v">' + cnt.bad + '</div></div>'
+        + '<div class="hm-kpi ' + (cnt.low ? 'low' : 'good') + '"><div class="k">余量不足</div><div class="v">' + cnt.low + '</div></div>'
         + '</div>';
 
       html += '<div class="hm-chips">'
         + '<button class="hm-chip ' + (FILTER === 'all' ? 'on' : '') + '" data-filter="all">全部</button>'
         + '<button class="hm-chip ' + (FILTER === 'warn' ? 'on' : '') + '" data-filter="warn">临期</button>'
-        + '<button class="hm-chip ' + (FILTER === 'bad' ? 'on' : '') + '" data-filter="bad">已过期</button>'
+        + '<button class="hm-chip ' + (FILTER === 'bad' ? 'on' : '') + '" data-filter="bad">过期</button>'
+        + '<button class="hm-chip ' + (FILTER === 'low' ? 'on' : '') + '" data-filter="low">余量不足</button>'
         + '</div>';
 
-      html += '<div class="hm-card"><h3>药品清单 <span class="hm-badge">按到期日排序</span></h3>'
-        + '<div id="hmMedList">' + medListHTML() + '</div>'
-        + '<div class="hm-actions"><button class="hm-btn" id="hmAddMed">+ 添加药品</button>'
-        + '<button class="hm-btn line" id="hmScanBtn">扫码带出药名</button>'
-        + '<button class="hm-btn line" id="hmExportMed">导出药箱（CSV）</button></div>'
-        + medFormHTML() + '</div>';
+      html += '<div class="hm-fline">'
+        + '<select id="hmFMem"><option value="">成员：全部</option>'
+        + memNames.map(function (n) { return '<option value="' + esc(n) + '"' + (FMEM === n ? ' selected' : '') + '>' + esc(n) + '</option>'; }).join('')
+        + '</select>'
+        + '<select id="hmFCat"><option value="">分类：全部</option>'
+        + CATS.map(function (c) { return '<option value="' + esc(c) + '"' + (FCAT === c ? ' selected' : '') + '>' + esc(c) + '</option>'; }).join('')
+        + '</select>'
+        + '</div>';
+
+      html += '<div class="hm-actions" style="margin:0 0 12px">'
+        + '<button class="hm-btn" id="hmAddMed">＋ 添加药品</button>'
+        + '<button class="hm-btn line" id="hmExportMed">导出 CSV</button>'
+        + '</div>';
+
+      html += '<div id="hmMedList">' + medListHTML() + '</div>';
+
+      html += medFormHTML();
+
+      html += '<div class="hm-hint" style="margin-top:14px">'
+        + '不填数字余量也能用，只是「余量不足」统计不到你。做了取用记录后点「流水」能看最近 80 条。<br>'
+        + '这一页不会推送提醒、不做用药建议，也不判断两种药能不能一起吃，这些请问医生或药师。</div>';
 
     } else {
       var mem = activeMember();
@@ -609,6 +694,7 @@
 
     root.innerHTML = html;
     bind();
+    if (SUB === 'med' && NEWDEFAULT) { var nd = NEWDEFAULT; NEWDEFAULT = null; openForm(nd); }
     var dEl = document.getElementById('hmRepDate');
     if (dEl && !dEl.value) dEl.value = today();
     var fEl = document.getElementById('hmRepFile');
@@ -619,65 +705,173 @@
   }
 
   /* ---------------- 药品表单 ---------------- */
+  function memberOptions() {
+    var names = [];
+    S.members.forEach(function (mm) { if (mm.name && names.indexOf(mm.name) < 0) names.push(mm.name); });
+    S.meds.forEach(function (m) { if (m.member && m.member !== '全家' && names.indexOf(m.member) < 0) names.push(m.member); });
+    return names.map(function (n) { return '<option value="' + esc(n) + '">' + esc(n) + '</option>'; }).join('');
+  }
+
   function medFormHTML() {
     return '<div class="hm-form" id="hmMedForm">'
-      + '<div class="hm-grid">'
-      + '<div class="hm-f"><span>药名 *</span><input type="text" id="hmMName" placeholder="氨氯地平"></div>'
-      + '<div class="hm-f"><span>规格 / 剂型</span><input type="text" id="hmMSpec" placeholder="5mg × 7 片"></div>'
-      + '<div class="hm-f full"><span>条码（扫一次记一次，下次扫同一条码自动带出药名）</span>'
-      + '<div class="hm-row"><input type="text" id="hmMBar" placeholder="点右边扫码，或手动粘贴条码数字">'
+
+      + '<div class="hm-voice">药名、规格、用法可以直接用手机输入法的「语音输入」说，比打字快。'
+      + '只填<b>药名 + 有效期</b>就能保存，其他空着以后补也行。</div>'
+
+      + '<div class="hm-tpl">' + TPLS.map(function (t, i) {
+        return '<button class="hm-chip" data-tpl="' + i + '">' + esc(t.n) + '</button>';
+      }).join('') + '</div>'
+
+      + '<div class="hm-group"><h4>基本信息</h4>'
+      + '<div class="hm-f"><span>药名 *</span><input type="text" id="hmMName" placeholder="如：布洛芬混悬液"></div>'
+      + '<div class="hm-f"><span>规格 / 剂型</span><input type="text" id="hmMSpec" placeholder="如：100ml · 混悬液"></div>'
+      + '<div class="hm-f"><span>条码（可不填）</span>'
+      + '<div class="hm-row"><input type="text" inputmode="numeric" id="hmMBar" placeholder="扫码带出，或直接粘贴条码数字">'
       + '<button class="hm-btn line" id="hmMScan">扫码</button></div></div>'
+      + '<div class="hm-grid">'
+      + '<div class="hm-f"><span>用药人</span><select id="hmMMember">'
+      + '<option value="">未指定</option>'
+      + memberOptions()
+      + '<option value="全家">全家</option></select></div>'
+      + '<div class="hm-f"><span>分类</span><select id="hmMCat">'
+      + CATS.map(function (c) { return '<option value="' + esc(c) + '">' + esc(c) + '</option>'; }).join('')
+      + '</select></div></div>'
+      + '</div>'
+
+      + '<div class="hm-group"><h4>效期与开封</h4>'
+      + '<div class="hm-grid">'
       + '<div class="hm-f"><span>生产日期（可不填）</span><input type="date" id="hmMProd"></div>'
       + '<div class="hm-f"><span>有效期至 *</span><input type="month" id="hmMExp"></div>'
       + '<div class="hm-f"><span>开封日期（可不填）</span><input type="date" id="hmMOpen"></div>'
-      + '<div class="hm-f"><span>开封后可放几天</span><input type="number" id="hmMOpenDays" min="1" max="3650" placeholder="如 28"></div>'
-      + '<div class="hm-f"><span>余量</span><input type="text" id="hmMQty" placeholder="半盒 / 12 片"></div>'
-      + '<div class="hm-f"><span>存放位置</span><input type="text" id="hmMPlace" placeholder="客厅药箱 / 冰箱冷藏"></div>'
-      + '<div class="hm-f full"><span>备注</span><input type="text" id="hmMNote" placeholder="谁在用、饭前饭后"></div>'
+      + '<div class="hm-f"><span>开封后可放几天</span><input type="number" inputmode="numeric" id="hmMOpenDays" min="1" max="3650" placeholder="如 28"></div>'
       + '</div>'
-      + '<div class="hm-hint" id="hmMCalc"></div>'
-      + '<div class="hm-actions"><button class="hm-btn" id="hmMSave">保存</button>'
-      + '<button class="hm-btn line" id="hmMCancel">取消</button></div>'
+      + '<div class="hm-calc" id="hmMCalc"></div>'
+      + '</div>'
+
+      + '<div class="hm-group"><h4>库存与归属</h4>'
+      + '<div class="hm-grid">'
+      + '<div class="hm-f"><span>余量（数字，可不填）</span><input type="number" inputmode="decimal" step="0.5" id="hmMQty" placeholder="如 12"></div>'
+      + '<div class="hm-f"><span>单位</span><select id="hmMUnit">'
+      + UNITS.map(function (u) { return '<option value="' + esc(u) + '">' + esc(u) + '</option>'; }).join('')
+      + '</select></div>'
+      + '<div class="hm-f"><span>低库存阈值（可不填）</span><input type="number" inputmode="numeric" id="hmMLow" placeholder="低于该值提示余量不足"></div>'
+      + '<div class="hm-f"><span>批号（可不填）</span><input type="text" id="hmMBatch" placeholder="药盒上的批号"></div>'
+      + '</div>'
+      + '<div class="hm-f"><span>存放位置</span><input type="text" id="hmMPlace" placeholder="客厅药箱 / 冰箱冷藏 / 出行药包"></div>'
+      + '<div class="hm-f"><span>备注</span><input type="text" id="hmMNote" placeholder="谁在用、饭前饭后、注意事项"></div>'
+      + '</div>'
+
+      + '<div class="hm-actions">'
+      + '<button class="hm-btn" id="hmMSave">保存</button>'
+      + '<button class="hm-btn line" id="hmMSaveNext">保存并继续录</button>'
+      + '<button class="hm-btn line" id="hmMCancel">收起</button>'
+      + '</div>'
       + '</div>';
   }
-  function fillMedForm(m) {
-    document.getElementById('hmMName').value = m ? m.name : '';
-    document.getElementById('hmMSpec').value = m ? (m.spec || '') : '';
-    document.getElementById('hmMBar').value = m ? (m.barcode || '') : '';
-    document.getElementById('hmMProd').value = m ? (m.prodDate || '') : '';
-    document.getElementById('hmMExp').value = m ? (m.exp || '') : '';
-    document.getElementById('hmMOpen').value = m ? (m.openDate || '') : '';
-    document.getElementById('hmMOpenDays').value = m ? (m.openDays || '') : '';
-    document.getElementById('hmMQty').value = m ? (m.qty || '') : '';
-    document.getElementById('hmMPlace').value = m ? (m.place || '') : '';
-    document.getElementById('hmMNote').value = m ? (m.note || '') : '';
+
+  function openForm(dft) {
+    var box = document.getElementById('hmMedForm');
+    if (!box) return;
+    fillMedForm(null, dft);
+    box.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  function fillMedForm(m, dft) {
+    var g = function (id) { return document.getElementById(id); };
+    if (!g('hmMName')) return;
+    dft = dft || {};
+    g('hmMName').value = m ? (m.name || '') : '';
+    g('hmMSpec').value = m ? (m.spec || '') : (dft.spec || '');
+    g('hmMBar').value = m ? (m.barcode || '') : '';
+    g('hmMProd').value = m ? (m.prodDate || '') : '';
+    g('hmMExp').value = m ? (m.exp || '') : '';
+    g('hmMOpen').value = m ? (m.openDate || '') : '';
+    g('hmMOpenDays').value = m ? (m.openDays || '') : '';
+    var qn = m ? medQtyNum(m) : null;
+    g('hmMQty').value = qn == null ? '' : qn;
+    g('hmMUnit').value = (m && m.unit) || dft.unit || '片';
+    g('hmMLow').value = m && m.lowQty != null ? m.lowQty : '';
+    g('hmMBatch').value = m ? (m.batchNo || '') : '';
+    g('hmMPlace').value = m ? (m.place || '') : (dft.place || '');
+    g('hmMNote').value = m ? (m.note || '') : '';
+    var memSel = g('hmMMember');
+    if (memSel) memSel.value = (m && m.member) || dft.member || '';
+    var catSel = g('hmMCat');
+    if (catSel) catSel.value = (m && m.category) || dft.category || '内服';
     EDIT = m ? m.id : null;
     updateMedCalc();
-    document.getElementById('hmMedForm').className = 'hm-form show';
+    g('hmMedForm').className = 'hm-form show';
+    g('hmMSaveNext').style.display = m ? 'none' : '';
   }
+
   function updateMedCalc() {
     var box = document.getElementById('hmMCalc');
     if (!box) return;
-    var exp = document.getElementById('hmMExp').value;
+    var expEl = document.getElementById('hmMExp');
+    if (!expEl) return;
+    var exp = expEl.value;
     var prod = document.getElementById('hmMProd').value;
     var open = document.getElementById('hmMOpen').value;
     var days = document.getElementById('hmMOpenDays').value;
     var t = today(), parts = [];
     if (exp) {
       var end = lastDayOfMonth(exp), left = daysBetween(t, end);
-      parts.push('包装到期日 <b>' + end + '</b>（' + (left < 0 ? '已过期 ' + (-left) + ' 天' : '还有 ' + left + ' 天') + '）');
+      parts.push('包装到期 <b>' + end + '</b>（' + (left < 0 ? '已过期 ' + (-left) + ' 天' : '还有 ' + left + ' 天') + '）');
       if (prod) {
         var months = (+exp.split('-')[0] - +prod.split('-')[0]) * 12 + (+exp.split('-')[1] - +prod.split('-')[1]);
         if (months > 0) parts.push('按生产日期算保质期约 <b>' + months + ' 个月</b>');
       }
     }
     if (open && days) {
-      var oend = addDays(open, +days);
-      var oleft = daysBetween(t, oend);
-      parts.push('开封后到期日 <b>' + oend + '</b>（' + (oleft < 0 ? '已过期 ' + (-oleft) + ' 天' : '还有 ' + oleft + ' 天') + '）');
-      if (exp && oend < lastDayOfMonth(exp)) parts.push('会按更早的开封日期算');
+      var oend = addDays(open, +days), oleft = daysBetween(t, oend);
+      parts.push('按开封算 <b>' + oend + '</b>（' + (oleft < 0 ? '已过期 ' + (-oleft) + ' 天' : '还有 ' + oleft + ' 天') + '）');
+      if (exp && oend < lastDayOfMonth(exp)) parts.push('列表里按更早的这个日期标注');
     }
-    box.innerHTML = parts.length ? parts.join('　·　') : '填好有效期会自动算还剩多少天。';
+    box.innerHTML = parts.length ? parts.join('　·　') : '填好有效期，这里会自动算还剩多少天。';
+  }
+
+  function saveMed(cont) {
+    var g = function (id) { return document.getElementById(id); };
+    var name = g('hmMName').value.trim();
+    var exp = g('hmMExp').value;
+    if (!name) { toast('药名必填'); g('hmMName').focus(); return; }
+    if (!exp) { toast('有效期请选到月份（药盒上印的「有效期至」）'); g('hmMExp').focus(); return; }
+    var qtyRaw = g('hmMQty').value.trim();
+    var qtyNum = qtyRaw === '' ? null : parseFloat(qtyRaw);
+    if (qtyNum != null && isNaN(qtyNum)) qtyNum = null;
+    var old = null;
+    if (EDIT) { for (var i = 0; i < S.meds.length; i++) if (S.meds[i].id === EDIT) old = S.meds[i]; }
+    var obj = {
+      id: EDIT || uid('m'), name: name,
+      spec: g('hmMSpec').value.trim(),
+      barcode: g('hmMBar').value.trim(),
+      member: g('hmMMember').value,
+      category: g('hmMCat').value,
+      prodDate: g('hmMProd').value,
+      exp: exp,
+      openDate: g('hmMOpen').value,
+      openDays: g('hmMOpenDays').value,
+      qtyNum: qtyNum,
+      qty: qtyNum == null ? (old && old.qty && old.qtyNum == null ? old.qty : '') : '',
+      unit: g('hmMUnit').value,
+      lowQty: g('hmMLow').value === '' ? '' : +g('hmMLow').value,
+      batchNo: g('hmMBatch').value.trim(),
+      place: g('hmMPlace').value.trim(),
+      note: g('hmMNote').value.trim(),
+      logs: old && old.logs ? old.logs : []
+    };
+    var idx = -1;
+    for (var j = 0; j < S.meds.length; j++) if (S.meds[j].id === obj.id) idx = j;
+    if (idx >= 0) S.meds[idx] = obj; else S.meds.push(obj);
+    if (obj.barcode) S.barcodes[obj.barcode] = obj.name;
+    EDIT = null;
+    if (cont) {
+      NEWDEFAULT = { member: obj.member, category: obj.category, place: obj.place, unit: obj.unit };
+      toast('已保存「' + obj.name + '」，接着录下一个');
+    } else {
+      toast('已保存');
+    }
+    save(); render();
   }
 
   /* ---------------- 扫码 ---------------- */
@@ -689,15 +883,23 @@
       modal.id = 'hmScanModal'; modal.className = 'hm-scan';
       modal.innerHTML = '<div class="hm-scan-box"><video id="hmScanVideo" playsinline muted></video>'
         + '<p id="hmScanMsg">把药盒上的条码对准框里</p>'
+        + '<div class="hm-scan-manual"><input type="text" inputmode="numeric" id="hmScanInput" placeholder="扫不出来就手填条码数字">'
+        + '<button class="hm-btn" id="hmScanOk">用这个</button></div>'
         + '<div class="hm-actions" style="justify-content:center"><button class="hm-btn line" id="hmScanClose">关闭</button></div></div>';
       document.body.appendChild(modal);
       modal.querySelector('#hmScanClose').addEventListener('click', closeScan);
+      modal.querySelector('#hmScanOk').addEventListener('click', function () {
+        var v = (document.getElementById('hmScanInput').value || '').trim();
+        if (!v) { document.getElementById('hmScanInput').focus(); return; }
+        closeScan(); cb(v);
+      });
     }
+    document.getElementById('hmScanInput').value = '';
     modal.className = 'hm-scan show';
     var msg = document.getElementById('hmScanMsg');
     if (!('BarcodeDetector' in window)) {
-      msg.innerHTML = '这个浏览器不支持网页扫码（iOS Safari 和部分安卓内置浏览器都不行）。<br>'
-        + '办法：用微信「扫一扫」扫药盒条码，把数字抄下来，关闭这里后在「条码」框里粘贴。';
+      msg.innerHTML = '这个浏览器不带网页扫码引擎（iOS Safari、UC/微信内置浏览器常见）。<br>'
+        + '<b>最快办法：</b>退出这里，用手机「相机」或微信「扫一扫」扫药盒条码，把数字复制/手填到上面输入框，点「用这个」。';
       return;
     }
     var formats = ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code', 'data_matrix', 'upc_a', 'upc_e'];
@@ -730,7 +932,7 @@
         tick();
       })
       .catch(function (err) {
-        msg.innerHTML = '打不开摄像头：' + esc(err.message || err.name) + '<br>可以手动输入条码数字，或用微信扫一扫。';
+        msg.innerHTML = '打不开摄像头：' + esc(err.message || err.name) + '<br>直接手填条码数字，点下面「用这个」也可以。';
       });
   }
   function closeScan() {
@@ -846,12 +1048,15 @@
   }
   function exportMed() {
     if (!S.meds.length) { toast('药箱是空的'); return; }
-    var rows = [['药名', '规格', '有效期至', '开封日期', '开封后可放天数', '实际到期日', '状态', '余量', '存放', '条码', '备注']];
+    var rows = [['药名', '规格', '用药人', '分类', '条码', '批号', '有效期至', '开封日期', '开封后可放天数', '实际到期日', '状态', '余量', '单位', '低库存阈值', '存放', '备注', '最近变动']];
     sortedMeds().forEach(function (m) {
-      var e = medExpiry(m), st = medState(m);
-      rows.push([m.name, m.spec || '', m.exp || '', m.openDate || '', m.openDays || '', e.end || '', st.text, m.qty || '', m.place || '', m.barcode || '', m.note || '']);
+      var e = medExpiry(m), st = medState(m), qn = medQtyNum(m);
+      var last = (m.logs && m.logs[0]) ? (m.logs[0].t + ' ' + (m.logs[0].d > 0 ? '+' : '') + m.logs[0].d) : '';
+      rows.push([m.name, m.spec || '', m.member || '', m.category || '', m.barcode || '', m.batchNo || '',
+        m.exp || '', m.openDate || '', m.openDays || '', e.end || '', st.text,
+        qn == null ? (m.qty || '') : qn, m.unit || '', m.lowQty || '', m.place || '', m.note || '', last]);
     });
-    download('家庭药箱-' + today() + '.csv', rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n'), 'text/csv;charset=utf-8');
+    download('家庭药箱-' + today() + '.csv', '\ufeff' + rows.map(function (r) { return r.map(csvCell).join(','); }).join('\n'), 'text/csv;charset=utf-8');
   }
   function exportCsv() {
     var rows = [['日期', '成员', '来源', '指标', '数值', '单位', '参考下限', '参考上限']];
@@ -872,25 +1077,58 @@
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('button, [data-sub], [data-filter], [data-med-edit], [data-med-del], [data-med-open], [data-rep-view], [data-rep-del]') : null;
+      var t = e.target.closest ? e.target.closest('button, [data-sub], [data-filter], [data-med-edit], [data-med-del], [data-med-open], [data-med-minus], [data-med-plus], [data-med-log], [data-tpl], [data-rep-view], [data-rep-del]') : null;
       if (!t) return;
       var id;
 
       if (t.hasAttribute('data-sub')) { SUB = t.getAttribute('data-sub'); render(); document.getElementById('health-app').scrollIntoView({ block: 'start' }); return; }
       if (t.hasAttribute('data-filter')) { FILTER = t.getAttribute('data-filter'); render(); return; }
 
+      if (t.hasAttribute('data-tpl')) {
+        var tp = TPLS[+t.getAttribute('data-tpl')];
+        if (!tp) return;
+        document.getElementById('hmMName').value = tp.n;
+        if (!document.getElementById('hmMSpec').value.trim()) document.getElementById('hmMSpec').value = tp.s;
+        if (tp.c) document.getElementById('hmMCat').value = tp.c;
+        document.getElementById('hmMExp').focus();
+        toast('已填入「' + tp.n + '」，接着选有效期');
+        return;
+      }
+
       if ((id = t.getAttribute('data-med-edit'))) {
         var med = S.meds.filter(function (m) { return m.id === id; })[0];
-        if (med) { fillMedForm(med); document.getElementById('hmMedForm').scrollIntoView({ block: 'center' }); }
+        if (!med) return;
+        var f = document.getElementById('hmMedForm');
+        if (f) f.className = 'hm-form show';
+        fillMedForm(med);
+        if (f) f.scrollIntoView({ block: 'start', behavior: 'smooth' });
+        return;
+      }
+      if ((id = t.getAttribute('data-med-minus')) || (id = t.getAttribute('data-med-plus'))) {
+        var d = t.hasAttribute('data-med-plus') ? 1 : -1;
+        var mm = S.meds.filter(function (x) { return x.id === id; })[0];
+        if (!mm) return;
+        var q = medQtyNum(mm);
+        if (q == null) { toast('这盒药还没填数字余量，点「改」填一下才能记取用'); return; }
+        var nq = Math.max(0, q + d);
+        mm.qtyNum = nq; mm.unit = mm.unit || '片'; mm.qty = '';
+        addLog(mm, d, d < 0 ? '取用' : '补货');
+        save(); render();
+        toast('「' + mm.name + '」余量 ' + fmt(nq) + ' ' + mm.unit);
+        return;
+      }
+      if ((id = t.getAttribute('data-med-log'))) {
+        var ml = S.meds.filter(function (x) { return x.id === id; })[0];
+        if (ml) showLog(ml);
         return;
       }
       if ((id = t.getAttribute('data-med-open'))) {
         var md = S.meds.filter(function (m) { return m.id === id; })[0];
         if (!md) return;
-        var d = today();
-        md.openDate = d;
+        var d0 = today();
+        md.openDate = d0;
         if (!md.openDays) md.openDays = 30;
-        save(); render(); toast('已记为 ' + d + ' 开封（默认按 30 天算，可点「改」调整）');
+        save(); render(); toast('已记为 ' + d0 + ' 开封（默认按 30 天算，可点「改」调整）');
         return;
       }
       if ((id = t.getAttribute('data-med-del'))) {
@@ -914,20 +1152,10 @@
       }
 
       switch (t.id) {
-        case 'hmAddMed': fillMedForm(null); break;
+        case 'hmAddMed': openForm(null); break;
+        case 'hmMSaveNext': saveMed(true); break;
         case 'hmMCancel':
           EDIT = null; document.getElementById('hmMedForm').className = 'hm-form'; break;
-        case 'hmScanBtn':
-          openScan(function (code) {
-            var m = S.meds.filter(function (x) { return x.barcode === code || (S.barcodes[code] && x.name === S.barcodes[code]); })[0];
-            if (m) { fillMedForm(m); toast('认出这个条码：' + m.name + '，日期请核对后保存'); }
-            else {
-              fillMedForm(null);
-              document.getElementById('hmMBar').value = code;
-              toast('新条码，填好药名保存后，下次扫同一条码就能自动带出');
-            }
-          });
-          break;
         case 'hmMScan':
           openScan(function (code) {
             document.getElementById('hmMBar').value = code;
@@ -936,30 +1164,7 @@
             toast(known ? '已带出：' + known : '已填入条码，药名请手填');
           });
           break;
-        case 'hmMSave': {
-          var name = document.getElementById('hmMName').value.trim();
-          var exp = document.getElementById('hmMExp').value;
-          if (!name) { toast('药名必填'); return; }
-          if (!exp) { toast('有效期请选到月份（药盒上印的「有效期至」）'); return; }
-          var obj = {
-            id: EDIT || uid('m'), name: name,
-            spec: document.getElementById('hmMSpec').value.trim(),
-            barcode: document.getElementById('hmMBar').value.trim(),
-            prodDate: document.getElementById('hmMProd').value,
-            exp: exp,
-            openDate: document.getElementById('hmMOpen').value,
-            openDays: document.getElementById('hmMOpenDays').value,
-            qty: document.getElementById('hmMQty').value.trim(),
-            place: document.getElementById('hmMPlace').value.trim(),
-            note: document.getElementById('hmMNote').value.trim()
-          };
-          var idx = -1;
-          for (var i = 0; i < S.meds.length; i++) if (S.meds[i].id === obj.id) idx = i;
-          if (idx >= 0) S.meds[idx] = obj; else S.meds.push(obj);
-          if (obj.barcode) S.barcodes[obj.barcode] = obj.name;
-          EDIT = null; save(); render(); toast('已保存');
-          break;
-        }
+        case 'hmMSave': saveMed(false); break;
         case 'hmExportMed': exportMed(); break;
         case 'hmExportCsv': exportCsv(); break;
         case 'hmPrint': window.print(); break;
@@ -978,6 +1183,8 @@
 
     root.addEventListener('change', function (e) {
       if (e.target.id === 'hmMember') { S.active = e.target.value; save(); render(); return; }
+      if (e.target.id === 'hmFMem') { FMEM = e.target.value; render(); return; }
+      if (e.target.id === 'hmFCat') { FCAT = e.target.value; render(); return; }
       if (e.target.id === 'hmMExp' || e.target.id === 'hmMProd' || e.target.id === 'hmMOpen' || e.target.id === 'hmMOpenDays') updateMedCalc();
     });
     root.addEventListener('input', function (e) {
@@ -1042,9 +1249,9 @@
     convValue: convValue, render: render, pdfToLines: pdfToLines, state: function () { return S; },
     seed: function () {
       S.meds = [
-        { id: 'dm1', name: '氨氯地平片', spec: '5mg×7片', barcode: '6901234567890', prodDate: '2025-03-01', exp: '2027-02', openDate: '', openDays: '', qty: '1 盒', place: '客厅药箱', note: '父亲用' },
-        { id: 'dm2', name: '布洛芬混悬液', spec: '100ml', barcode: '', prodDate: '2024-06-01', exp: '2027-02', openDate: '2026-10-20', openDays: 30, qty: '半瓶', place: '冰箱冷藏', note: '孩子退烧' },
-        { id: 'dm3', name: '左氧氟沙星滴眼液', spec: '5ml', barcode: '', prodDate: '2024-01-01', exp: '2026-12', openDate: '2026-11-05', openDays: 28, qty: '1 支', place: '书桌抽屉', note: '' }
+        { id: 'dm1', name: '氨氯地平片', spec: '5mg × 7 片', barcode: '6901234567890', member: '爸爸', category: '慢病', prodDate: '2025-03-01', exp: '2027-02', openDate: '', openDays: '', qtyNum: 21, unit: '片', lowQty: 7, place: '客厅药箱', note: '每天早上一片', logs: [] },
+        { id: 'dm2', name: '布洛芬混悬液', spec: '100ml · 混悬液', barcode: '', member: '孩子', category: '内服', prodDate: '2024-06-01', exp: '2027-02', openDate: '2026-10-20', openDays: 30, qtyNum: 0.5, unit: '瓶', lowQty: 0, place: '冰箱冷藏', note: '发烧 38.5 以上用', logs: [] },
+        { id: 'dm3', name: '左氧氟沙星滴眼液', spec: '5ml · 眼药水', barcode: '', member: '妈妈', category: '外用', prodDate: '2024-01-01', exp: '2026-12', openDate: '2026-11-05', openDays: 28, qtyNum: 1, unit: '支', lowQty: 0, place: '客厅药箱', note: '', logs: [] }
       ];
       S.barcodes = { '6901234567890': '氨氯地平片' };
       S.reports = [
