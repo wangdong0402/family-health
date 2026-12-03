@@ -1,15 +1,15 @@
-/* 健康管理（v2.0）
+/* 健康管理（v2.1）
    药品台账：药名+有效期必填、常用药模板、语音输入提示、成员/分类、余量流水、临期/过期/余量不足标注
    体检跟踪：上传 PDF / 粘贴文本 → 解析 → 人工核对 → 14 项核心指标趋势
    全部本地存储，不上传任何服务器；不做诊断、不给用药建议。 */
 (function () {
   'use strict';
 
-  var V = 'v2.0';
+  var V = 'v2.1';
   var KEY = 'fh-health-v1';
   var CHRONIC_KEY = 'fh-chronic-v1';
 
-  var S = { members: [], active: '', meds: [], reports: [], barcodes: {} };
+  var S = { members: [], active: '', meds: [], reports: [], barcodes: {}, customMeds: [] };
   var SUB = 'med';
   var FILTER = 'all';       // all | warn | bad | low
   var FMEM = '';            // 成员筛选（用药人名字，空=全部）
@@ -19,17 +19,76 @@
   var NEWDEFAULT = null;    // 「保存并继续录」时保留的默认值
 
   var CATS = ['内服', '外用', '慢病', '应急', '其他'];
-  var UNITS = ['片', '粒', '支', '瓶', '盒', '袋', '滴'];
-  var TPLS = [
-    { n: '布洛芬混悬液', s: '100ml · 混悬液', c: '内服' },
-    { n: '维生素 C', s: '100 片 / 瓶', c: '内服' },
-    { n: '创可贴', s: '20 片 / 盒', c: '外用' },
-    { n: '碘伏', s: '100ml', c: '外用' },
-    { n: '感冒药', s: '复方制剂', c: '内服' },
-    { n: '肠胃药', s: '蒙脱石散 3g', c: '内服' },
-    { n: '眼药水', s: '5ml', c: '外用' },
-    { n: '止泻药', s: '口服补液盐', c: '内服' }
+  var UNITS = ['片', '粒', '支', '瓶', '盒', '袋', '滴', '包', '卷', '贴'];
+
+  /* 常用药预选库：只是「录入快捷键」，不含功效/剂量/禁忌，也不代表建议常备。
+     字段：n 通用名 / s 常见规格（可改） / u 默认单位 / c 库分类 / k 归到台账的哪个分类 */
+  var LIB_CATS = ['感冒发烧', '咳嗽咽喉', '肠胃消化', '外伤外用', '过敏皮肤', '慢病用药', '五官眼耳'];
+  var LIB_K = {
+    '感冒发烧': '内服', '咳嗽咽喉': '内服', '肠胃消化': '内服',
+    '外伤外用': '外用', '过敏皮肤': '内服', '慢病用药': '慢病', '五官眼耳': '外用'
+  };
+  var MEDLIB = [
+    { n: '对乙酰氨基酚片', s: '0.5g × 10 片', u: '片', c: '感冒发烧' },
+    { n: '布洛芬缓释胶囊', s: '0.3g × 20 粒', u: '粒', c: '感冒发烧' },
+    { n: '布洛芬混悬液', s: '100ml · 混悬液', u: '瓶', c: '感冒发烧' },
+    { n: '复方氨酚烷胺片', s: '12 片 / 盒', u: '片', c: '感冒发烧' },
+    { n: '连花清瘟胶囊', s: '0.35g × 24 粒', u: '粒', c: '感冒发烧' },
+    { n: '感冒清热颗粒', s: '12g × 10 袋', u: '袋', c: '感冒发烧' },
+    { n: '小柴胡颗粒', s: '10g × 10 袋', u: '袋', c: '感冒发烧' },
+    { n: '抗病毒口服液', s: '10ml × 12 支', u: '支', c: '感冒发烧' },
+
+    { n: '氨溴索口服溶液', s: '100ml', u: '瓶', c: '咳嗽咽喉' },
+    { n: '川贝枇杷膏', s: '150ml', u: '瓶', c: '咳嗽咽喉' },
+    { n: '西瓜霜含片', s: '24 片 / 盒', u: '片', c: '咳嗽咽喉' },
+    { n: '右美沙芬糖浆', s: '100ml', u: '瓶', c: '咳嗽咽喉' },
+    { n: '复方甘草片', s: '100 片 / 瓶', u: '片', c: '咳嗽咽喉' },
+    { n: '银黄含片', s: '24 片 / 盒', u: '片', c: '咳嗽咽喉' },
+    { n: '生理性海水鼻腔喷雾', s: '50ml', u: '瓶', c: '咳嗽咽喉' },
+
+    { n: '蒙脱石散', s: '3g × 10 袋', u: '袋', c: '肠胃消化' },
+    { n: '口服补液盐Ⅲ', s: '5.125g × 6 袋', u: '袋', c: '肠胃消化' },
+    { n: '奥美拉唑肠溶胶囊', s: '20mg × 14 粒', u: '粒', c: '肠胃消化' },
+    { n: '多潘立酮片', s: '10mg × 30 片', u: '片', c: '肠胃消化' },
+    { n: '乳果糖口服溶液', s: '100ml', u: '瓶', c: '肠胃消化' },
+    { n: '铝碳酸镁咀嚼片', s: '0.5g × 20 片', u: '片', c: '肠胃消化' },
+    { n: '双歧杆菌三联活菌胶囊', s: '24 粒 / 盒', u: '粒', c: '肠胃消化' },
+    { n: '健胃消食片', s: '0.8g × 32 片', u: '片', c: '肠胃消化' },
+
+    { n: '碘伏消毒液', s: '100ml', u: '瓶', c: '外伤外用' },
+    { n: '75% 酒精棉片', s: '50 片 / 盒', u: '片', c: '外伤外用' },
+    { n: '创可贴', s: '20 片 / 盒', u: '片', c: '外伤外用' },
+    { n: '无菌纱布', s: '5 片 / 包', u: '包', c: '外伤外用' },
+    { n: '红霉素软膏', s: '10g', u: '支', c: '外伤外用' },
+    { n: '莫匹罗星软膏', s: '5g', u: '支', c: '外伤外用' },
+    { n: '云南白药气雾剂', s: '85g', u: '瓶', c: '外伤外用' },
+    { n: '医用胶带', s: '1 卷', u: '卷', c: '外伤外用' },
+
+    { n: '氯雷他定片', s: '10mg × 6 片', u: '片', c: '过敏皮肤' },
+    { n: '西替利嗪滴剂', s: '10ml', u: '瓶', c: '过敏皮肤' },
+    { n: '炉甘石洗剂', s: '100ml', u: '瓶', c: '过敏皮肤', k: '外用' },
+    { n: '糠酸莫米松乳膏', s: '5g', u: '支', c: '过敏皮肤', k: '外用' },
+    { n: '地奈德乳膏', s: '15g', u: '支', c: '过敏皮肤', k: '外用' },
+    { n: '复方醋酸地塞米松乳膏', s: '20g', u: '支', c: '过敏皮肤', k: '外用' },
+
+    { n: '氨氯地平片', s: '5mg × 7 片', u: '片', c: '慢病用药' },
+    { n: '缬沙坦胶囊', s: '80mg × 7 粒', u: '粒', c: '慢病用药' },
+    { n: '二甲双胍片', s: '0.5g × 20 片', u: '片', c: '慢病用药' },
+    { n: '阿卡波糖片', s: '50mg × 30 片', u: '片', c: '慢病用药' },
+    { n: '阿托伐他汀钙片', s: '20mg × 7 片', u: '片', c: '慢病用药' },
+    { n: '阿司匹林肠溶片', s: '100mg × 30 片', u: '片', c: '慢病用药' },
+    { n: '硝酸甘油片', s: '0.5mg × 100 片', u: '片', c: '慢病用药' },
+
+    { n: '左氧氟沙星滴眼液', s: '5ml', u: '支', c: '五官眼耳' },
+    { n: '玻璃酸钠滴眼液', s: '5ml', u: '支', c: '五官眼耳' },
+    { n: '氧氟沙星滴耳液', s: '5ml', u: '支', c: '五官眼耳' },
+    { n: '红霉素眼膏', s: '2g', u: '支', c: '五官眼耳' },
+    { n: '复方氯己定含漱液', s: '200ml', u: '瓶', c: '五官眼耳' },
+    { n: '碳酸氢钠滴耳液', s: '10ml', u: '支', c: '五官眼耳' }
   ];
+
+  var LIB_SEL = '★';     // 当前选中的库分类，'★' = 我的常用
+  var LIB_MANAGE = false; // 我的常用是否处于删除态
   var PDFJ_BASE = (typeof window !== 'undefined' && window.HEALTH_PDFJS_BASE) || 'assets/pdfjs/';
   var pdfLoading = null;
 
@@ -75,6 +134,7 @@
           S.meds = d.meds || [];
           S.reports = d.reports || [];
           S.barcodes = d.barcodes || {};
+          S.customMeds = d.customMeds || [];
           S.members = d.members || [];
           S.active = d.active || '';
         }
@@ -87,7 +147,7 @@
     try {
       localStorage.setItem(KEY, JSON.stringify({
         members: S.members, active: S.active, meds: S.meds,
-        reports: S.reports, barcodes: S.barcodes, savedAt: new Date().toISOString()
+        reports: S.reports, barcodes: S.barcodes, customMeds: S.customMeds || [], savedAt: new Date().toISOString()
       }));
       return true;
     } catch (e) {
@@ -718,9 +778,7 @@
       + '<div class="hm-voice">药名、规格、用法可以直接用手机输入法的「语音输入」说，比打字快。'
       + '只填<b>药名 + 有效期</b>就能保存，其他空着以后补也行。</div>'
 
-      + '<div class="hm-tpl">' + TPLS.map(function (t, i) {
-        return '<button class="hm-chip" data-tpl="' + i + '">' + esc(t.n) + '</button>';
-      }).join('') + '</div>'
+      + '<div class="hm-lib" id="hmLib">' + libHTML() + '</div>'
 
       + '<div class="hm-group"><h4>基本信息</h4>'
       + '<div class="hm-f"><span>药名 *</span><input type="text" id="hmMName" placeholder="如：布洛芬混悬液"></div>'
@@ -767,6 +825,75 @@
       + '<button class="hm-btn line" id="hmMCancel">收起</button>'
       + '</div>'
       + '</div>';
+  }
+
+  /* ---------------- 常用药预选库 ---------------- */
+  function customMeds() {
+    var l = Array.isArray(S.customMeds) ? S.customMeds : [];
+    return l.length > 60 ? l.slice(0, 60) : l;   // 上限 60，超出按最久未用淘汰
+  }
+
+  function libItems() {
+    if (LIB_SEL === '★') return customMeds();
+    return MEDLIB.filter(function (x) { return x.c === LIB_SEL; });
+  }
+
+  function libHTML() {
+    var cats = ['★'].concat(LIB_CATS);
+    var items = libItems();
+    var h = '<div class="hm-lib-head"><span>从常用药里选（点一下就填好）</span>'
+      + (LIB_SEL === '★' && items.length ? '<button class="hm-lib-mng" data-libmanage="1">' + (LIB_MANAGE ? '完成' : '管理') + '</button>' : '')
+      + '</div>'
+      + '<div class="hm-lib-cats">' + cats.map(function (c) {
+        var label = c === '★' ? '我的常用' : c;
+        var n = c === '★' ? customMeds().length : MEDLIB.filter(function (x) { return x.c === c; }).length;
+        return '<button class="hm-chip ' + (LIB_SEL === c ? 'on' : '') + '" data-libcat="' + esc(c) + '">'
+          + esc(label) + (n ? '<i>' + n + '</i>' : '') + '</button>';
+      }).join('') + '</div>';
+
+    if (!items.length) {
+      h += '<div class="hm-lib-empty">' + (LIB_SEL === '★'
+        ? '还没有自己加的药品。下面手填一盒，保存后自动出现在这里，下次点一下就行。'
+        : '这一类还没收录，直接在下面手填。') + '</div>';
+    } else {
+      h += '<div class="hm-lib-items">' + items.map(function (it, i) {
+        return '<button class="hm-chip lib-item" data-libitem="' + i + '">' + esc(it.n)
+          + (it.s ? '<em>' + esc(it.s) + '</em>' : '')
+          + (LIB_MANAGE && LIB_SEL === '★' ? '<span class="lib-del" data-libdel="' + i + '">×</span>' : '')
+          + '</button>';
+      }).join('') + '</div>';
+    }
+    h += '<div class="hm-lib-note">这里只是录入快捷键，不代表建议常备，也不含用法用量。</div>';
+    return h;
+  }
+
+  function renderLib() {
+    var box = document.getElementById('hmLib');
+    if (box) box.innerHTML = libHTML();
+  }
+
+  function applyLib(item) {
+    var g = function (id) { return document.getElementById(id); };
+    if (!g('hmMName')) return;
+    g('hmMName').value = item.n;
+    g('hmMSpec').value = item.s || '';
+    g('hmMUnit').value = item.u || '片';
+    var cat = item.k || LIB_K[item.c] || '内服';
+    g('hmMCat').value = cat;
+    LIB_MANAGE = false;
+    renderLib();
+    g('hmMExp').focus();
+    toast('已填入「' + item.n + '」，接着选有效期');
+  }
+
+  // 把药名记进「我的常用」：按 药名+规格 去重，同一规格只留一条并刷新使用时间，上限 60
+  function pushCustom(name, spec, unit, cat) {
+    if (!name) return;
+    var key = name + '|' + (spec || '');
+    var list = customMeds().filter(function (x) { return (x.n + '|' + (x.s || '')) !== key; });
+    list.unshift({ n: name, s: spec || '', u: unit || '片', k: cat || '', t: new Date().toISOString() });
+    if (list.length > 60) list = list.slice(0, 60);
+    S.customMeds = list;
   }
 
   function openForm(dft) {
@@ -864,6 +991,7 @@
     for (var j = 0; j < S.meds.length; j++) if (S.meds[j].id === obj.id) idx = j;
     if (idx >= 0) S.meds[idx] = obj; else S.meds.push(obj);
     if (obj.barcode) S.barcodes[obj.barcode] = obj.name;
+    pushCustom(obj.name, obj.spec, obj.unit, obj.category);
     EDIT = null;
     if (cont) {
       NEWDEFAULT = { member: obj.member, category: obj.category, place: obj.place, unit: obj.unit };
@@ -1077,21 +1205,31 @@
     root._bound = true;
 
     root.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('button, [data-sub], [data-filter], [data-med-edit], [data-med-del], [data-med-open], [data-med-minus], [data-med-plus], [data-med-log], [data-tpl], [data-rep-view], [data-rep-del]') : null;
+      var t = e.target.closest ? e.target.closest('button, [data-sub], [data-filter], [data-med-edit], [data-med-del], [data-med-open], [data-med-minus], [data-med-plus], [data-med-log], [data-libcat], [data-libitem], [data-libmanage], [data-libdel], [data-rep-view], [data-rep-del]') : null;
       if (!t) return;
       var id;
 
       if (t.hasAttribute('data-sub')) { SUB = t.getAttribute('data-sub'); render(); document.getElementById('health-app').scrollIntoView({ block: 'start' }); return; }
       if (t.hasAttribute('data-filter')) { FILTER = t.getAttribute('data-filter'); render(); return; }
 
-      if (t.hasAttribute('data-tpl')) {
-        var tp = TPLS[+t.getAttribute('data-tpl')];
-        if (!tp) return;
-        document.getElementById('hmMName').value = tp.n;
-        if (!document.getElementById('hmMSpec').value.trim()) document.getElementById('hmMSpec').value = tp.s;
-        if (tp.c) document.getElementById('hmMCat').value = tp.c;
-        document.getElementById('hmMExp').focus();
-        toast('已填入「' + tp.n + '」，接着选有效期');
+      if ((id = t.getAttribute('data-libdel'))) {
+        var del = customMeds()[+id];
+        if (!del) return;
+        if (confirm('把「' + del.n + '」从我的常用里删掉？（不影响已录入的药品）')) {
+          S.customMeds = customMeds().filter(function (x) { return x !== del; });
+          save(); renderLib();
+        }
+        return;
+      }
+      if (t.hasAttribute('data-libmanage')) {
+        LIB_MANAGE = !LIB_MANAGE; renderLib(); return;
+      }
+      if ((id = t.getAttribute('data-libcat'))) {
+        LIB_SEL = id; LIB_MANAGE = false; renderLib(); return;
+      }
+      if ((id = t.getAttribute('data-libitem'))) {
+        var item = libItems()[+id];
+        if (item) applyLib(item);
         return;
       }
 
