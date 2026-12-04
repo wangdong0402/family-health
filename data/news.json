@@ -1,51 +1,107 @@
 {
-  "updated": "2026-12-04T01:22:15.556428+00:00",
-  "count": 37,
+  "updated": "2026-12-04T05:36:44.203062+00:00",
+  "count": 39,
   "items": [
     {
-      "title": "现在接种流感疫苗 仍能获得有效保护",
-      "link": "https://healviews.com/news/item-41475",
-      "summary": "流感是所有人群普遍易感，但5岁以下儿童、60岁以上老年人和慢性病患者等群体，由于免疫力相对薄弱，要重点关注。",
+      "title": "祝立丽：以“身心同治”护航皮肤健康长期管理",
+      "link": "https://healviews.com/news/item-41507",
+      "summary": "祝立丽：以“身心同治”护航皮肤健康长期管理",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-04T03:19:00+00:00"
+    },
+    {
+      "title": "AI能筛出更多靶向治疗适用患者",
+      "link": "https://healviews.com/news/item-41502",
+      "summary": "科技日报北京12月3日电 （记者刘霞）新加坡国立大学癌症科学研究所科学家开发出一种名为HRD-Fuse的AI模型。该模型能够深度解析肿瘤的基因构成，精准捕捉传统工具极易遗漏的DNA缺陷。这项创新不仅有助于医生筛选出更多能从靶向治疗中获益的患者，还能更准确地预测他们对化疗的反应。相关论文发表于最新一期《自然·遗传学》杂志",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-04T02:54:17+00:00"
+    },
+    {
+      "title": "“最美医生”讲述医疗卫生新变化",
+      "link": "https://healviews.com/news/item-41503",
+      "summary": "“记得当时我们点着火把，天上还下着毛毛细雨，我们步行了3个多小时，把病人护送到了车站进行转诊。”在12月1日国务院新闻办举行的“新征程上的奋斗者”中外记者见面会上，来自贵州省黔南布依族苗族自治州长顺县敦操乡打召村卫生室的医生柏华丽说。这名病人当时半夜突发急症，柏华丽的及时帮助让病人转危为安",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-04T02:54:11+00:00"
+    },
+    {
+      "title": "《优生优育服务规范》印发",
+      "link": "https://healviews.com/news/item-41505",
+      "summary": "本报北京12月3日电（记者金振娅）国家卫生健康委3日印发《优生优育服务规范》，将孕前优生健康检查、增补叶酸预防神经管缺陷、地中海贫血防控、贫困地区新生儿疾病筛查4个项目优化整合为优生优育服务项目，并制定了统一服务流程与工作规范",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-04T02:53:58+00:00"
+    },
+    {
+      "title": "调味料里的养生经 丁香",
+      "link": "https://healviews.com/news/item-41506",
+      "summary": "19a09f6d6f554c138d6c776cb99b39a4,0,1,16:9,newPlayer",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-04T02:53:51+00:00"
+    },
+    {
+      "title": "购物小票、外卖单据……几乎人人都摸过的它 真的会致癌吗？",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-04/10742520.shtml",
+      "summary": "超市结账时随手接过的小票，外卖上紧贴热食的标签，还有家里天天接触的塑料水杯……这些常见的物品最近因为同一个化学名词：“双酚A”，再次受到关注。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-04T02:02:42+00:00"
+    },
+    {
+      "title": "牙膏强制性新国标今天发布 2028年6月实施",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-04/10742463.shtml",
+      "summary": "牙膏作为日用消费品，直接关系全民口腔健康。由国家药监局组织起草、国家标准委发布的首个牙膏强制性国家标准——《牙膏安全通用技术要求》，今天正式出台，2028年6月开始实施。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-04T01:31:04+00:00"
+    },
+    {
+      "title": "英达确认那威因心血管疾病去世终年58岁，心梗会\"伪装\"：牙疼上腹痛也可能是警报",
+      "link": "https://healviews.com/news/ying-da-que-ren-na-wei-yin-xin-xue-guan-ji-bing-qu-shi-zhong-nian-58-sui-xin-gen-41480",
+      "summary": "12月3日英达确认主持人、演员那威因心血管疾病去世，终年58岁，公开报道未给出具体病名。心梗警报不止胸口剧痛，牙疼、下颌痛、上腹痛也可能是信号，怀疑后应停下活动、拨打120、静卧等待，别自行开车或吃药。",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-04T01:28:39+00:00"
+    },
+    {
+      "title": "近期，引起急性呼吸道感染的病毒容易趁虚而入，预防办法→",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-04/10742447.shtml",
+      "summary": "冬春时节，办公室里咳嗽声常常此起彼伏，医院急诊也经常排起了长队——提示我们呼吸道感染的高发季节又来了。有人说是感冒，还有人担心得了流感。其实这些症状背后，大多站着同一个“大家族”：急性呼吸道感染。它到底是什么？怎么找上门？又该如何预防？这篇科普一次讲清。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-04T01:22:02+00:00"
+    },
+    {
+      "title": "二〇二六年度十大营养热词揭晓",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-04/10742442.shtml",
+      "summary": "本报记者 王美华",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-04T01:08:37+00:00"
+    },
+    {
+      "title": "孩子高质量追赶生长，营养和监测都要抓",
+      "link": "https://healviews.com/news/item-41499",
+      "summary": "孩子高质量追赶生长，营养和监测都要抓",
       "source": "明白健康",
       "category": "权威聚合",
       "published": "2026-12-04T00:00:00+00:00"
     },
     {
-      "title": "非油炸 零添加就是健康食品吗？",
-      "link": "https://healviews.com/news/item-41474",
-      "summary": "很多人逛超市时，都会被包装正面的“零添加”“非油炸”“0蔗糖”吸引，觉得这类食品更安全、更健康，可以放心多吃。很多所谓“零添加”食品为了延长保质期，很可能在加工过程中添加更多的糖或者盐，因此仍要控制食用量。",
+      "title": "宝宝生长缓慢？专家教你科学追赶早获益",
+      "link": "https://healviews.com/news/item-41498",
+      "summary": "宝宝生长缓慢？专家教你科学追赶早获益",
       "source": "明白健康",
       "category": "权威聚合",
       "published": "2026-12-04T00:00:00+00:00"
     },
     {
-      "title": "“无糖饮料”不等于健康水",
-      "link": "https://healviews.com/news/item-41473",
-      "summary": "标注“0蔗糖”仅说明未添加蔗糖，不代表不含果糖、麦芽糖、果葡糖浆。部分饮料确实不含糖，甜味主要来自阿斯巴甜、赤藓糖醇等人工甜味剂，长期大量饮用同样不利于健康。水果榨汁会损失膳食纤维，且不少水果榨汁后偏酸，为调节酸甜口感，店家往往加入更多糖浆。",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-04T00:00:00+00:00"
-    },
-    {
-      "title": "AI进诊室先过“信任关”",
-      "link": "https://healviews.com/news/item-41472",
-      "summary": "回到那间引发争议的诊室，患者需要知道，眼前的医生为什么查、依据什么判断、如何对诊疗负责。把可靠工具、专业把关和充分沟通落到实处，人工智能才能成为增进医患信任的助力，而不是横在医患之间的一块屏障。",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-04T00:00:00+00:00"
-    },
-    {
-      "title": "4个流感防控重点问题，权威解答",
-      "link": "https://healviews.com/news/item-41469",
-      "summary": "冬季是流感高发季节，接种流感疫苗是预防流感、降低重症风险的重要手段。今年的三价流感疫苗组分包括了人群中流行的甲型H1N1亚型、甲型H3N2亚型和乙型Victoria系三种流感病毒，涵盖了流行的流感病毒各型别和亚型。",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-04T00:00:00+00:00"
-    },
-    {
-      "title": "摩牙出行王玉娇：深耕宠物出行赛道 拓展人宠同行场景",
-      "link": "https://healviews.com/news/item-41467",
-      "summary": "摩牙出行王玉娇：深耕宠物出行赛道 拓展人宠同行场景-据她介绍，摩牙出行创立于2024年下半年，定位为宠物出行科技平台，核心产品为宠物进客舱机票服务。",
+      "title": "北大教授屠鹏飞：三十六载深耕大漠 中药肉苁蓉长成富民大产业",
+      "link": "https://healviews.com/news/item-41493",
+      "summary": "北大教授屠鹏飞：三十六载深耕大漠 中药肉苁蓉长成富民大产业- 屠鹏飞说，团队正朝着年产值500亿元的目标继续推进，让肉苁蓉产业持续为沙区振兴注入动力。",
       "source": "明白健康",
       "category": "权威聚合",
       "published": "2026-12-04T00:00:00+00:00"
@@ -57,14 +113,6 @@
       "source": "中国新闻网健康",
       "category": "国内健康新闻",
       "published": "2026-12-03T23:39:52+00:00"
-    },
-    {
-      "title": "二〇二六年度十大营养热词揭晓",
-      "link": "https://healviews.com/news/item-41454",
-      "summary": "二〇二六年度十大营养热词揭晓",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-03T22:16:00+00:00"
     },
     {
       "title": "流感病毒检测阳性率继续上升 转发收藏这份健康提示",
@@ -179,44 +227,12 @@
       "published": "2026-12-03T07:01:47+00:00"
     },
     {
-      "title": "这个小习惯，可能正让你变成“易胖体质”！",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-03/10741945.shtml",
-      "summary": "这个小习惯，可能正让你变成“易胖体质”！| 健康习惯研究所",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-03T06:14:29+00:00"
-    },
-    {
       "title": "Popular brain-boosting supplement ingredient linked to shorter lifespan in men",
       "link": "https://www.sciencedaily.com/releases/2026/11/261130220504.htm",
       "summary": "Higher levels of tyrosine, an amino acid found in protein-rich foods and popular brain-boosting supplements, may shorten men's lifespan by nearly one year. The surprising absence of a similar effect in women points to an overlooked biological difference in how men and women age.",
       "source": "每日科学健康医学",
       "category": "医学研究",
       "published": "2026-12-03T05:41:43+00:00"
-    },
-    {
-      "title": "12月防病提示发布：流感、鼻病毒、水痘高发",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-03/10741908.shtml",
-      "summary": "进入12月，气温走低、寒潮多发，江苏省疾病预防控制中心提醒，室内聚集变多，流感、鼻病毒、水痘等进入高发期，同时一氧化碳中毒、心脑血管疾病风险上升。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-03T05:21:06+00:00"
-    },
-    {
-      "title": "高血压长期吃降压药，会伤肾？",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-03/10741876.shtml",
-      "summary": "“长期吃降压药会伤肾”",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-03T03:18:29+00:00"
-    },
-    {
-      "title": "胡歌担任首位“生命道路领航员”暨血管健康科普宣传员",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-03/10741838.shtml",
-      "summary": "中新网上海12月3日电 (李秋莹)12月2日是第15个“全国交通安全日”，演员胡歌受邀担任首位“生命道路领航员”暨血管健康科普宣传员，通过公众熟悉的交通出行场景，帮助大众理解血脂风险分层、低密度脂蛋白胆固醇(LDL-C，俗称“坏胆固醇”)个体化达标与长期管理的重要性，推动科学血脂管理理念进一步走近公众生活。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-03T02:47:40+00:00"
     },
     {
       "title": "Low vitamin D levels may be costing you sleep every night",
