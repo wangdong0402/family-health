@@ -1,7 +1,47 @@
 {
-  "updated": "2026-12-22T11:53:22.782064+00:00",
-  "count": 41,
+  "updated": "2026-12-22T19:37:45.513137+00:00",
+  "count": 39,
   "items": [
+    {
+      "title": "Stanford scientists discover a surprising seafood that may reverse signs of aging",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261221061308.htm",
+      "summary": "Naturally occurring compounds found in sea squirts improved memory, reduced brain inflammation, and stimulated youthful hair growth in aged mice. The findings suggest that plasmalogens could potentially help reverse age-related cognitive decline and promote brain regeneration.",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-12-22T15:37:12+00:00"
+    },
+    {
+      "title": "流感高发期 同时检出多种病原体怎么办",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-22/10753200.shtml",
+      "summary": "当前正值冬季呼吸道传染病流行期，多种呼吸道病原体同步活跃。不少人就遇到了这样的困扰：在检测出流感病毒的同时，还检测出了革兰氏阳性菌等细菌。这是意味着出现了混合感染吗？如何看待这种检测结果并正确用药？",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-22T14:33:21+00:00"
+    },
+    {
+      "title": "肿瘤多学科综合治疗",
+      "link": "https://healviews.com/news/item-44297",
+      "summary": "肿瘤多学科综合治疗",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-22T13:57:07+00:00"
+    },
+    {
+      "title": "全国药品监管系统先进拟表彰对象公示；百万元“抗癌针”诊疗服务收费有了新标准丨CMT热点速递",
+      "link": "https://healviews.com/news/item-44296",
+      "summary": "全国药品监管系统先进拟表彰对象公示；百万元“抗癌针”诊疗服务收费有了新标准丨CMT热点速递",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-22T13:57:07+00:00"
+    },
+    {
+      "title": "首部健康生活方式指南发布 健康自塑从“知道”走向“做到”",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-22/10753107.shtml",
+      "summary": "12月19日，第六届中国健康生活方式医学大会在北京召开。大会以“健康自塑践行探新”为主题，中国工程院院士、国家心血管病中心主任、中国医学科学院阜外医院院长胡盛寿担任大会主席。各界权威专家与机构代表齐聚，交流研究成果，凝聚专业共识，共商生活方式医学发展大计。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-22T13:49:00+00:00"
+    },
     {
       "title": "包皮上的小疙瘩是病吗？一文读懂珍珠状阴茎丘疹",
       "link": "https://healviews.com/news/item-44266",
@@ -59,36 +99,12 @@
       "published": "2026-12-22T09:53:08+00:00"
     },
     {
-      "title": "混合痔术后疼痛脱肛，科学处理更安心",
-      "link": "https://healviews.com/news/item-44259",
-      "summary": "混合痔术后疼痛脱肛，科学处理更安心",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-22T09:53:08+00:00"
-    },
-    {
-      "title": "汗蒸治不了肩周炎，科学康复才是关键！",
-      "link": "https://healviews.com/news/item-44258",
-      "summary": "汗蒸治不了肩周炎，科学康复才是关键！",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-22T09:53:08+00:00"
-    },
-    {
-      "title": "拔牙后头痛就是偏头痛？干槽症和偏头痛的真相",
-      "link": "https://healviews.com/news/item-44257",
-      "summary": "拔牙后头痛就是偏头痛？干槽症和偏头痛的真相",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-22T09:53:08+00:00"
-    },
-    {
-      "title": "肺结节手术致乳糜胸：风险识别与应对方案",
-      "link": "https://healviews.com/news/item-44256",
-      "summary": "肺结节手术致乳糜胸：风险识别与应对方案",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-22T09:53:08+00:00"
+      "title": "报告显示系统性红斑狼疮患者生存质量受多重困扰",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-22/10752967.shtml",
+      "summary": "中新网北京12月22日电(张静)治疗选择日益丰富，患者的期待也愈发具体。中华医学会风湿病学分会候任主任委员、北京大学第一医院风湿免疫科主任张卓莉日前在会上指出，系统性红斑狼疮(SLE)是一种自身免疫性疾病，我国有近百万患者，复发、器官受累与治疗副作用交织，叠加脱发、关节疼痛、持续疲劳等症状，构成患者长期生存质量面临的现实困境。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-22T08:33:34+00:00"
     },
     {
       "title": "湖南妇女儿童发展“十五五”规划10项指标高于国家两纲目标",
@@ -147,12 +163,12 @@
       "published": "2026-12-21T12:46:52+00:00"
     },
     {
-      "title": "Losing muscle as you age could signal a 42% higher risk of dementia",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261215075926.htm",
-      "summary": "Researchers have linked age-related muscle loss to a 42% higher risk of dementia, uncovering a potentially important warning sign of declining brain health. The findings also reveal a surprising shift in how body weight relates to dementia risk as we age.",
+      "title": "Boosting one protein helps the brain clear its own Alzheimer’s plaques",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261221073127.htm",
+      "summary": "Scientists have unlocked a natural brain cleanup mechanism that removes existing Alzheimer’s-related plaques and preserves cognitive function in mice. The discovery could pave the way for therapies that harness the remarkable abilities of the brain’s own support cells.",
       "source": "每日科学健康医学",
       "category": "医学研究",
-      "published": "2026-12-21T12:23:15+00:00"
+      "published": "2026-12-21T12:31:27+00:00"
     },
     {
       "title": "几滴血“测出”情绪问题 重庆团队攻关儿童青少年心理健康难题",
@@ -259,14 +275,6 @@
       "published": "2026-12-20T01:45:32+00:00"
     },
     {
-      "title": "家长注意！冬季儿童哮喘高发 这些防治重点要上心",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-20/10751847.shtml",
-      "summary": "家长注意！冬季儿童哮喘高发，这些防治要点您记全了吗？",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-20T01:08:41+00:00"
-    },
-    {
       "title": "Just three simple food swaps could make your meals healthier and up to 34% cheaper",
       "link": "https://www.sciencedaily.com/releases/2026/12/261217201321.htm",
       "summary": "Researchers have developed an AI system that can make everyday meals healthier and more affordable by swapping just one to three ingredients. Computational tests showed that these simple changes could improve nutritional quality by 10% while reducing meal costs by up to 34%.",
@@ -283,22 +291,6 @@
       "published": "2026-12-19T14:42:02+00:00"
     },
     {
-      "title": "美味鱼生暗藏隐患 警惕肝吸虫感染风险",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-19/10751687.shtml",
-      "summary": "鱼生，是我国一些地区对生吃淡水鱼片的叫法。前几天，一位演员在社交媒体上分享了自己食用鱼生后感染肝吸虫的经历，冲上微博热搜。吃了鱼生就会感染肝吸虫吗？",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-19T10:21:05+00:00"
-    },
-    {
-      "title": "居家检测结果到底准不准？如何读懂检测报告正确用药？",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-19/10751612.shtml",
-      "summary": "当前正值冬季呼吸道传染病流行高峰。根据中国疾控中心最新发布的监测数据，全国哨点医院流感样病例就诊占比处于高位，流感病毒阳性检出率持续攀升，人偏肺病毒、鼻病毒等呼吸道病原体同步活跃。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-19T08:09:47+00:00"
-    },
-    {
       "title": "Scientists reveal the hidden cost of losing weight too quickly",
       "link": "https://www.sciencedaily.com/releases/2026/12/261216074037.htm",
       "summary": "Losing weight too quickly could mean sacrificing more than just unwanted fat. Researchers discovered that protein accounted for more than twice the proportion of early weight loss in men following a severely calorie-restricted diet compared with a more moderate diet. This loss could affect skeletal ",
@@ -313,14 +305,6 @@
       "source": "每日科学健康医学",
       "category": "医学研究",
       "published": "2026-12-18T12:53:19+00:00"
-    },
-    {
-      "title": "A few days of high-fat eating could fuel inflammation for weeks",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261215075919.htm",
-      "summary": "Just a few days of eating a high-fat diet can dramatically amplify inflammation in mice and leave the immune system primed to overreact weeks later. The discovery suggests that recent dietary choices may influence inflammation independently of body weight.",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-12-18T04:48:39+00:00"
     },
     {
       "title": "Your pet may not be the stress reliever you think it is",
