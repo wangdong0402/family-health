@@ -1,7 +1,31 @@
 {
-  "updated": "2026-12-29T12:54:03.073039+00:00",
-  "count": 43,
+  "updated": "2026-12-29T20:27:51.730851+00:00",
+  "count": 44,
   "items": [
+    {
+      "title": "Popular sugar substitute linked to brain cell damage and increased stroke risk",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261220230338.htm",
+      "summary": "New laboratory research suggests that erythritol, a widely used sugar substitute, may increase stroke risk by disrupting blood vessel function and weakening the body’s natural ability to break down blood clots. Surprisingly, researchers observed these potentially harmful changes in human cells after",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-12-29T16:28:00+00:00"
+    },
+    {
+      "title": "科学抗衰老——养好肾精，抗衰有根基：抓住冬季养藏关键期 | 名医堂",
+      "link": "https://healviews.com/news/item-45030",
+      "summary": "科学抗衰老——养好肾精，抗衰有根基：抓住冬季养藏关键期 | 名医堂",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2026-12-29T14:09:50+00:00"
+    },
+    {
+      "title": "中国科研团队提取出高纯镭-226 为抗癌核药提供关键原料",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-29/10756895.shtml",
+      "summary": "中新社湖南衡阳12月29日电 (鲁毅 夏文辉 伍资姿)南华大学29日对外发布，由该校唐泉教授团队牵头完成的“从铀矿石中提取高纯度镭-226关键技术研究及规模化生产”项目通过验收。项目建成一条镭-226中试线，成功从铀矿石中提取55.27毫克放射性纯度超过99.5%的镭-226，可为核医学靶向α治疗核素锕-225生产提供关键原料。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-29T13:46:06+00:00"
+    },
     {
       "title": "体重下降≠疾病治疗成功：从免疫学角度，肥胖在身体内留下的“烙印”",
       "link": "https://healviews.com/news/item-45019",
@@ -105,6 +129,14 @@
       "source": "明白健康",
       "category": "权威聚合",
       "published": "2026-12-29T12:09:19+00:00"
+    },
+    {
+      "title": "Scientists discover a hidden weakness in drug-resistant breast cancer",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261229020631.htm",
+      "summary": "Scientists have uncovered a hidden weakness in breast cancers that develop resistance to standard treatments. Targeting this vulnerability slowed tumor growth and extended survival in preclinical models, offering hope for a new treatment strategy.",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-12-29T09:46:34+00:00"
     },
     {
       "title": "这3个“睡大觉”误区，小心让你越睡越累",
@@ -259,14 +291,6 @@
       "published": "2026-12-27T14:18:58+00:00"
     },
     {
-      "title": "中新健康 | 雅培因变质风险召回52批次治疗性营养产品",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-27/10755700.shtml",
-      "summary": "中新网北京12月27日电 (钟余)12月26日，美国食品和药物管理局发布公告称，雅培公司自愿召回存在变质风险的52批次治疗性营养产品。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-27T13:30:45+00:00"
-    },
-    {
       "title": "Blocking just one protein supercharges the immune system against cancer",
       "link": "https://www.sciencedaily.com/releases/2026/12/261222011858.htm",
       "summary": "Scientists have found that blocking a single protein can reprogram immune cells, dramatically enhancing their ability to recognize and destroy cancer. The discovery could lead to powerful new treatments that supercharge the body’s natural defenses against tumors.",
@@ -289,14 +313,6 @@
       "source": "每日科学健康医学",
       "category": "医学研究",
       "published": "2026-12-26T13:54:53+00:00"
-    },
-    {
-      "title": "Eating more fiber helps lower blood pressure, and we may finally know why",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261220024136.htm",
-      "summary": "Scientists have discovered that fiber feeds gut bacteria that increase intestinal acidity, sending a powerful signal to immune cells to suppress inflammation that raises blood pressure. This unexpected biological mechanism could unlock new ways to prevent and treat hypertension.",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-12-24T14:22:59+00:00"
     },
     {
       "title": "Are we starting statins too late? A study of nearly 20,000 young adults offers clues",
@@ -337,14 +353,6 @@
       "source": "每日科学健康医学",
       "category": "医学研究",
       "published": "2026-12-21T01:24:24+00:00"
-    },
-    {
-      "title": "A secret Cold War project uncovered a 416,000-year-old warning beneath Greenland’s ice",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261219011221.htm",
-      "summary": "Ancient sediment buried beneath a former secret U.S. military base reveals that Greenland’s ice sheet experienced a dramatic retreat when summers were just 4.7°C (8.5°F) warmer than today. The discovery suggests that sustained warming could have profound consequences for the future of Greenland’s ic",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-12-20T14:22:17+00:00"
     }
   ]
 }
