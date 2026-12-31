@@ -1,7 +1,23 @@
 {
-  "updated": "2026-12-31T12:34:27.595358+00:00",
-  "count": 45,
+  "updated": "2026-12-31T20:12:42.120564+00:00",
+  "count": 44,
   "items": [
+    {
+      "title": "A tiny chip reveals a hidden weakness in a rare kidney cancer",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261230080903.htm",
+      "summary": "Tiny tumor-on-a-chip models have revealed that two genetically similar cancers use surprisingly different strategies to secure their blood supply. The discovery exposes a hidden dependency in a rare kidney cancer that could point to new treatment opportunities.",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-12-31T14:14:30+00:00"
+    },
+    {
+      "title": "聚焦“数智孪生·人机共生” 专家学者建言医防融合全程管理",
+      "link": "https://www.chinanews.com.cn/jk/2026/12-31/10758247.shtml",
+      "summary": "中新网北京12月31日电 (记者 张素)“梳理生命历程，我们追求的是更长的健康寿命，更少的失能痛苦，实现有质量、有尊严的老年生活。”四川省人民医院主任医师刘玉萍近日在一场会议上表示。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-31T14:13:07+00:00"
+    },
     {
       "title": "不同内脏脂肪分型，重新定义代谢心血管风险",
       "link": "https://healviews.com/news/item-45243",
@@ -115,20 +131,20 @@
       "published": "2026-12-31T12:19:28+00:00"
     },
     {
-      "title": "滑动性隐睾会影响生育吗，风险与对策一文说清",
-      "link": "https://healviews.com/news/item-45229",
-      "summary": "滑动性隐睾会影响生育吗，风险与对策一文说清",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-31T12:19:28+00:00"
+      "title": "Scientists unlock nature’s secret recipe for a rare cancer-fighting compound",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261222011751.htm",
+      "summary": "Researchers have decoded how plants produce mitraphylline, a rare compound with promising anticancer and anti-inflammatory properties. The discovery could unlock sustainable production of valuable natural compounds that have long been difficult to obtain.",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-12-31T10:27:35+00:00"
     },
     {
-      "title": "无偿献血宣传大篷车巡游收官",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-31/8672899.shtml",
-      "summary": "12月23日，“暖冬赴约·为爱续航”无偿献血宣传大篷车巡游活动圆满收官。自12月5日起，这辆红色大篷车化身移动科普馆，将无偿献血的宣传课堂一路延伸，把无偿献血知识送到公众身边。巡游线路覆盖全市16区及北京经济技术开发区，停靠商圈、高校、公园景区等20个城市公共场景，累计吸引2000余人次参与。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-31T04:31:22+00:00"
+      "title": "A grad student’s “crazy” idea led to a major breakthrough in aging research",
+      "link": "https://www.sciencedaily.com/releases/2026/12/261221080228.htm",
+      "summary": "Scientists have discovered rare DNA molecules capable of identifying elusive “zombie cells” linked to aging and numerous diseases. The breakthrough in mouse cells could pave the way for therapies that selectively target these problematic cells in humans.",
+      "source": "每日科学健康医学",
+      "category": "医学研究",
+      "published": "2026-12-31T04:05:50+00:00"
     },
     {
       "title": "皮肤不仅是屏障还是免疫“指挥中心” 出现这些信号千万别大意",
@@ -299,14 +315,6 @@
       "published": "2026-12-28T15:23:23+00:00"
     },
     {
-      "title": "Vitamin D could cut cancer deaths by 13%, but only for certain people",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261220235612.htm",
-      "summary": "Vitamin D could help reduce cancer deaths, but its benefits may depend on how much of the vitamin people already have. An extensive analysis of UK Biobank data suggests that correcting vitamin D deficiency could reduce cancer mortality by approximately 13% among people with insufficient levels.",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-12-28T14:50:22+00:00"
-    },
-    {
       "title": "A common eye health supplement could supercharge cancer treatments",
       "link": "https://www.sciencedaily.com/releases/2026/12/261221080453.htm",
       "summary": "A natural nutrient commonly taken to protect eyesight may also supercharge the immune system’s ability to fight cancer. Early experiments suggest zeaxanthin could make cancer immunotherapy more effective, though its benefits in patients remain unproven.",
@@ -345,22 +353,6 @@
       "source": "每日科学健康医学",
       "category": "医学研究",
       "published": "2026-12-23T11:51:31+00:00"
-    },
-    {
-      "title": "Stanford scientists discover a surprising seafood that may reverse signs of aging",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261221061308.htm",
-      "summary": "Naturally occurring compounds found in sea squirts improved memory, reduced brain inflammation, and stimulated youthful hair growth in aged mice. The findings suggest that plasmalogens could potentially help reverse age-related cognitive decline and promote brain regeneration.",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-12-22T15:37:12+00:00"
-    },
-    {
-      "title": "Boosting one protein helps the brain clear its own Alzheimer’s plaques",
-      "link": "https://www.sciencedaily.com/releases/2026/12/261221073127.htm",
-      "summary": "Scientists have unlocked a natural brain cleanup mechanism that removes existing Alzheimer’s-related plaques and preserves cognitive function in mice. The discovery could pave the way for therapies that harness the remarkable abilities of the brain’s own support cells.",
-      "source": "每日科学健康医学",
-      "category": "医学研究",
-      "published": "2026-12-21T12:31:27+00:00"
     }
   ]
 }
