@@ -1,7 +1,63 @@
 {
-  "updated": "2026-12-31T20:12:42.120564+00:00",
-  "count": 44,
+  "updated": "2027-01-01T03:47:42.944607+00:00",
+  "count": 43,
   "items": [
+    {
+      "title": "第十一届全国医务人员摄影大展在湘启幕",
+      "link": "https://www.chinanews.com.cn/jk/2027/01-01/10758329.shtml",
+      "summary": "中新网长沙1月1日电 (徐志雄 伍西明 谭恋恋)2026年12月31日，“我遇见最美的光”第十一届全国医务人员摄影大展在长沙启幕，来自卫生健康、摄影文艺、行业媒体的各界嘉宾、获奖代表齐聚一堂，共赏艺术佳作，共探医院人文建设的发展路径。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2027-01-01T02:23:54+00:00"
+    },
+    {
+      "title": "寒潮大风双预警：台湾海峡部分海域风力可达9级，元旦假期多地降温6至10℃",
+      "link": "https://healviews.com/news/han-chao-da-feng-shuang-yu-jing-tai-wan-hai-xia-bu-fen-hai-yu-feng-li-ke-da-9-ji-45269",
+      "summary": "1月1日06时中央气象台发布寒潮蓝色预警、继续发布大风蓝色预警，9级风力出现在台湾海峡部分海域，陆上为5～7级风、阵风8～9级；1日08时至2日08时多地降温6～8℃、局地8～10℃。出门前在中央气象台预警页核对现行级别与所在地预报，再按防风、分层保暖和重点人群防护安排当天行程。",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2027-01-01T02:06:16+00:00"
+    },
+    {
+      "title": "中国内地心理健康服务最低公开门槛：12356 免费热线，付费 App 首单 50 元/60 分钟",
+      "link": "https://healviews.com/news/zhong-guo-nei-di-xin-li-jian-kang-fu-wu-zui-di-gong-kai-men-kan-12356-mian-fei-r-45268",
+      "summary": "中国内地可核对的最低心理健康求助花费是 0 元：拨打 12356，衡水市人民政府网站明确当地居民免费且不收通讯费；付费咨询中核到的现行公开新客低价是询惑心理 50 元人民币 / 60 分钟，限每位新用户一次，第二次通常约 120～180 元。即时需要有人接听就拨 12356；打算付费，在下单页核清本次总价、时长、下一次收费和退改规则。",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2027-01-01T01:47:10+00:00"
+    },
+    {
+      "title": "牙齿莫名松动，问题可能不在牙，而在颌骨",
+      "link": "https://healviews.com/news/item-45273",
+      "summary": "嘉宾：葛巍立 浙江大学医学院附属口腔医院副主任医师",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "title": "病理报告为什么这么慢",
+      "link": "https://healviews.com/news/item-45272",
+      "summary": "嘉宾：李怡宁 浙江大学医学院附属口腔医院口腔病理科副主任",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "title": "牙隐裂不能“等等看”：裂纹不会自愈，只会加深",
+      "link": "https://healviews.com/news/item-45271",
+      "summary": "嘉宾：赵永旗 浙江大学医学院附属口腔医院牙体牙髓病学科副主任、大运河院区牙体牙髓科副主任",
+      "source": "明白健康",
+      "category": "权威聚合",
+      "published": "2027-01-01T00:00:00+00:00"
+    },
+    {
+      "title": "5个健康提醒转给家人 出现这些症状需警惕",
+      "link": "https://www.chinanews.com.cn/jk/2027/01-01/10758293.shtml",
+      "summary": "冬春季是流感等急性呼吸道传染病、诺如病毒胃肠炎、食源性疾病、一氧化碳中毒及低温相关健康风险的高发期。以下从五方面提示主要表现和防护建议。",
+      "source": "中国新闻网健康",
+      "category": "国内健康新闻",
+      "published": "2026-12-31T21:30:38+00:00"
+    },
     {
       "title": "A tiny chip reveals a hidden weakness in a rare kidney cancer",
       "link": "https://www.sciencedaily.com/releases/2026/12/261230080903.htm",
@@ -78,54 +134,6 @@
       "title": "肛瘘术后十天刀口跳痛漏便水，该怎么办？",
       "link": "https://healviews.com/news/item-45236",
       "summary": "肛瘘术后十天刀口跳痛漏便水，该怎么办？",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-31T12:19:28+00:00"
-    },
-    {
-      "title": "狗狗打喷嚏溅到人，会传染狂犬病吗？",
-      "link": "https://healviews.com/news/item-45235",
-      "summary": "狗狗打喷嚏溅到人，会传染狂犬病吗？",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-31T12:19:28+00:00"
-    },
-    {
-      "title": "焦虑症放松训练怎么做？身心调节双管齐下",
-      "link": "https://healviews.com/news/item-45234",
-      "summary": "焦虑症放松训练怎么做？身心调节双管齐下",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-31T12:19:28+00:00"
-    },
-    {
-      "title": "宝宝眼皮长小疙瘩，不红不痛怎么办？",
-      "link": "https://healviews.com/news/item-45233",
-      "summary": "宝宝眼皮长小疙瘩，不红不痛怎么办？",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-31T12:19:28+00:00"
-    },
-    {
-      "title": "后背酸疼怎么办？三步缓解背部筋膜炎",
-      "link": "https://healviews.com/news/item-45232",
-      "summary": "后背酸疼怎么办？三步缓解背部筋膜炎",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-31T12:19:28+00:00"
-    },
-    {
-      "title": "足踝扭伤后脚背疼，正确处理分三步",
-      "link": "https://healviews.com/news/item-45231",
-      "summary": "足踝扭伤后脚背疼，正确处理分三步",
-      "source": "明白健康",
-      "category": "权威聚合",
-      "published": "2026-12-31T12:19:28+00:00"
-    },
-    {
-      "title": "抽脂术后塑形：三大要点助力平稳恢复",
-      "link": "https://healviews.com/news/item-45230",
-      "summary": "抽脂术后塑形：三大要点助力平稳恢复",
       "source": "明白健康",
       "category": "权威聚合",
       "published": "2026-12-31T12:19:28+00:00"
@@ -273,22 +281,6 @@
       "source": "中国新闻网健康",
       "category": "国内健康新闻",
       "published": "2026-12-30T09:07:59+00:00"
-    },
-    {
-      "title": "国家卫生健康委：今年全国新增普惠托位20万个",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-30/10757358.shtml",
-      "summary": "中新网12月30日电 国家卫生健康委30日举行新闻发布会，介绍2026年为民服务实事进展成效。会上，国家卫生健康委人口家庭司司长王海东介绍，今年年初提出的全国新增15万个普惠托位的民生实事任务已经顺利完成。近几年，国家卫生健康委以为民服务实事任务为抓手，推动普惠托育增量、扩面和提质。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-30T08:56:36+00:00"
-    },
-    {
-      "title": "国家卫生健康委：全国已有620多万名适龄女孩接种HPV疫苗",
-      "link": "https://www.chinanews.com.cn/jk/2026/12-30/10757361.shtml",
-      "summary": "中新网12月30日电 国家卫生健康委30日举行新闻发布会，介绍2026年为民服务实事进展成效。会上，国家卫生健康委妇幼司司长傅卫表示，全国已经有620多万名适龄女孩接种了HPV疫苗，接种率超过70%。",
-      "source": "中国新闻网健康",
-      "category": "国内健康新闻",
-      "published": "2026-12-30T08:53:24+00:00"
     },
     {
       "title": "Scientists discover a hidden weakness in drug-resistant breast cancer",
